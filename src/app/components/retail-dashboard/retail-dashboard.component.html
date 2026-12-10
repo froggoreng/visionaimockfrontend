@@ -1,0 +1,2336 @@
+<div class="shell vibe-console" [class.sidebar-collapsed]="isSidebarCollapsed" [class.dark]="isDarkMode">
+  <!-- Toast Notification -->
+  <div class="toast-banner transition-spring" *ngIf="toastMessage">
+    <div class="toast-dot"></div>
+    <span>{{ toastMessage }}</span>
+  </div>
+
+  <!-- ================= LEFT COLLAPSIBLE SIDEBAR ================= -->
+  <aside class="sidebar-vibe transition-spring">
+    <div class="sidebar-top">
+      <!-- Collapse toggle button -->
+      <button class="collapse-icon-btn" (click)="toggleSidebar()" [title]="isSidebarCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'">
+        <svg viewBox="0 0 24 24" fill="none" class="sidebar-arrow">
+          <path *ngIf="!isSidebarCollapsed" d="M15 19l-7-7 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path *ngIf="isSidebarCollapsed" d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+
+      <!-- Title / Brand -->
+      <div class="sidebar-brand-block" *ngIf="!isSidebarCollapsed">
+        <h1 class="brand-title font-display">Retail<br>Overview</h1>
+      </div>
+    </div>
+
+    <!-- Search workspace bar with Live Quick-Jump Popover -->
+    <div class="sidebar-search-wrap" *ngIf="!isSidebarCollapsed">
+      <div class="sidebar-search-box">
+        <svg viewBox="0 0 24 24" fill="none" class="search-mini-icon">
+          <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <input type="text" [(ngModel)]="searchQuery" placeholder="Search the workspace" class="sidebar-search-input">
+        <button type="button" class="search-clear-btn" *ngIf="searchQuery" (click)="searchQuery = ''" title="Clear search">×</button>
+      </div>
+      <div class="search-results-popover" *ngIf="searchResults.length > 0">
+        <button type="button" class="sr-item" *ngFor="let item of searchResults" (click)="selectSearchResult(item)">
+          <div class="sr-top">
+            <span class="sr-cat font-num">{{ item.category }}</span>
+            <span class="sr-lbl font-display">{{ item.label }}</span>
+          </div>
+          <span class="sr-sub font-display">{{ item.sub }}</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation pills -->
+    <nav class="sidebar-nav">
+      <!-- Overview Pill -->
+      <button 
+        class="nav-pill transition-spring" 
+        [class.active]="currentView === 'overview'"
+        [class.ghost]="currentView !== 'overview'"
+        [class.collapsed-pill]="isSidebarCollapsed"
+        (click)="setView('overview')"
+        title="Overview">
+        <div class="pill-left">
+          <svg viewBox="0 0 24 24" fill="none" class="nav-svg"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V10.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          <span class="pill-text" *ngIf="!isSidebarCollapsed">Overview</span>
+        </div>
+        <svg viewBox="0 0 24 24" fill="none" class="pill-chevron" *ngIf="!isSidebarCollapsed && currentView === 'overview'">
+          <path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+
+      <!-- Cameras Pill -->
+      <button 
+        class="nav-pill transition-spring" 
+        [class.active]="currentView === 'cameras'"
+        [class.ghost]="currentView !== 'cameras'"
+        [class.collapsed-pill]="isSidebarCollapsed"
+        (click)="setView('cameras')"
+        title="Cameras">
+        <div class="pill-left">
+          <svg viewBox="0 0 24 24" fill="none" class="nav-svg"><path d="M4 8a2 2 0 0 1 2-2h1.2l1-1.6A1 1 0 0 1 9.05 4h5.9a1 1 0 0 1 .85.4L16.8 6H18a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.2" stroke="currentColor" stroke-width="1.8"/></svg>
+          <span class="pill-text" *ngIf="!isSidebarCollapsed">Cameras</span>
+        </div>
+        <svg viewBox="0 0 24 24" fill="none" class="pill-chevron" *ngIf="!isSidebarCollapsed && currentView === 'cameras'">
+          <path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+
+      <button 
+        class="nav-pill transition-spring" 
+        [class.active]="currentView === 'heatmap'"
+        [class.ghost]="currentView !== 'heatmap'"
+        [class.collapsed-pill]="isSidebarCollapsed"
+        (click)="setView('heatmap')"
+        title="Heatmap">
+        <div class="pill-left">
+          <svg viewBox="0 0 24 24" fill="none" class="nav-svg"><rect x="3" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/></svg>
+          <span class="pill-text" *ngIf="!isSidebarCollapsed">Heatmap</span>
+        </div>
+        <svg viewBox="0 0 24 24" fill="none" class="pill-chevron" *ngIf="!isSidebarCollapsed && currentView === 'heatmap'">
+          <path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+
+      <button 
+        class="nav-pill transition-spring" 
+        [class.active]="currentView === 'alerts'"
+        [class.ghost]="currentView !== 'alerts'"
+        [class.collapsed-pill]="isSidebarCollapsed"
+        (click)="setView('alerts')"
+        title="Queue Alerts">
+        <div class="pill-left">
+          <svg viewBox="0 0 24 24" fill="none" class="nav-svg"><path d="M12 9v4m0 4h.01M5.07 19h13.86a2 2 0 0 0 1.74-2.98L13.74 4.5a2 2 0 0 0-3.48 0L3.33 16.02A2 2 0 0 0 5.07 19Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="pill-text" *ngIf="!isSidebarCollapsed">Queue Alerts</span>
+        </div>
+        <span class="nav-count-badge font-num" *ngIf="!isSidebarCollapsed && openAlertCount > 0 && currentView !== 'alerts'">{{ openAlertCount }}</span>
+        <svg viewBox="0 0 24 24" fill="none" class="pill-chevron" *ngIf="!isSidebarCollapsed && currentView === 'alerts'">
+          <path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+
+      <button 
+        class="nav-pill transition-spring" 
+        [class.active]="currentView === 'forecast'"
+        [class.ghost]="currentView !== 'forecast'"
+        [class.collapsed-pill]="isSidebarCollapsed"
+        (click)="setView('forecast')"
+        title="Forecast">
+        <div class="pill-left">
+          <svg viewBox="0 0 24 24" fill="none" class="nav-svg"><path d="M3 17l6-6 4 4 8-8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 7h7v7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="pill-text" *ngIf="!isSidebarCollapsed">Forecast</span>
+        </div>
+        <svg viewBox="0 0 24 24" fill="none" class="pill-chevron" *ngIf="!isSidebarCollapsed && currentView === 'forecast'">
+          <path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+
+      <!-- Reports Pill -->
+      <button 
+        class="nav-pill transition-spring" 
+        [class.active]="currentView === 'reports'"
+        [class.ghost]="currentView !== 'reports'"
+        [class.collapsed-pill]="isSidebarCollapsed"
+        (click)="setView('reports')"
+        title="Reports">
+        <div class="pill-left">
+          <svg viewBox="0 0 24 24" fill="none" class="nav-svg"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><polyline points="14 2 14 8 20 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><line x1="16" y1="13" x2="8" y2="13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><line x1="16" y1="17" x2="8" y2="17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><polyline points="10 9 9 9 8 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="pill-text" *ngIf="!isSidebarCollapsed">Reports</span>
+        </div>
+        <svg viewBox="0 0 24 24" fill="none" class="pill-chevron" *ngIf="!isSidebarCollapsed && currentView === 'reports'">
+          <path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </nav>
+  </aside>
+
+  <!-- ================= MAIN CONTENT AREA ================= -->
+  <div class="main-body-wrap">
+    <!-- Top Bar -->
+    <header class="topbar-vibe">
+      <div class="topbar-left">
+        <!-- Target Bullseye Logo -->
+        <div class="logo-target" title="Vision AI Retail Console">
+          <div class="target-inner-dot"></div>
+        </div>
+
+        <!-- Date & Large Bold Time -->
+        <div class="time-date-block">
+          <div class="sub-date font-display">{{ currentDateString || 'Monday, 16 Nov' }}</div>
+          <div class="large-time font-num">{{ currentTimeHM || '18:14' }}</div>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <!-- Circular Ghost Action Buttons -->
+        <button class="circle-ghost-btn" (click)="focusWorkspaceSearch()" title="Search Workspace">
+          <svg viewBox="0 0 24 24" fill="none" class="action-icon"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+
+        <button class="circle-ghost-btn" (click)="toggleTheme()" [title]="isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'">
+          <!-- Sun Icon in Dark Mode (click to switch to Light) -->
+          <svg *ngIf="isDarkMode" viewBox="0 0 24 24" fill="none" class="action-icon">
+            <circle cx="12" cy="12" r="5" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke="currentColor" stroke-width="1.8"/>
+          </svg>
+          <!-- Moon Icon in Light Mode (click to switch to Dark) -->
+          <svg *ngIf="!isDarkMode" viewBox="0 0 24 24" fill="none" class="action-icon">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+
+        <button class="circle-ghost-btn" [class.has-dot]="openAlertCount > 0" (click)="setView('alerts')" [title]="openAlertCount > 0 ? (openAlertCount + ' open operational alerts — View Queue Alerts') : 'Queue Alerts (All triaged)'">
+          <svg viewBox="0 0 24 24" fill="none" class="action-icon"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" stroke="currentColor" stroke-width="1.8"/><path d="M13.73 21a2 2 0 0 1-3.46 0" stroke="currentColor" stroke-width="1.8"/></svg>
+          <span class="badge-alert-dot" *ngIf="openAlertCount > 0"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Scrollable Content Canvas -->
+    <main class="dashboard-scrollable-content" [class.full-view-mode]="currentView === 'heatmap' || currentView === 'reports' || currentView === 'cameras' || currentView === 'alerts' || currentView === 'forecast'">
+      
+      <!-- ================= OVERVIEW DASHBOARD VIEW ================= -->
+      <div class="overview-view-container" [class.is-active]="currentView === 'overview'">
+        
+        <!-- HERO ROW: 4 Balanced Retail Pillars (Matches Row 3 4-Column Rhythm) -->
+        <div class="hero-cards-row">
+          
+          <!-- Card 1: Inside Now (Circular Progress Ring - Preserved) -->
+          <div class="card-vibe ring-gauge-card">
+            <div class="card-vibe-header">
+              <span class="card-title font-display">Inside now</span>
+              <span class="card-tag font-num">Cap {{ maxCapacity }}</span>
+            </div>
+
+            <!-- Horizontal Circular Ring & Data Content Row -->
+            <div class="ring-metric-row">
+              <!-- Left: Circular Ring -->
+              <div class="ring-wrap">
+                <svg viewBox="0 0 80 80" class="ring-svg">
+                  <!-- Background Track -->
+                  <circle cx="40" cy="40" r="32" class="ring-track" />
+                  <!-- Progress Arc (Green Safe -> Orange Warning -> Red Danger) -->
+                  <circle 
+                    cx="40" 
+                    cy="40" 
+                    r="32" 
+                    class="ring-progress-stroke"
+                    [class.is-safe]="!isSurgeSimulated && occupancyStatus === 'safe'"
+                    [class.is-warning]="!isSurgeSimulated && occupancyStatus === 'warning'"
+                    [class.is-danger]="isSurgeSimulated || occupancyStatus === 'critical'"
+                    [attr.stroke-dasharray]="ringCircumference"
+                    [attr.stroke-dashoffset]="ringOffset" />
+                </svg>
+                <!-- Center Percentage -->
+                <div class="ring-center-text font-num">
+                  <span class="ring-pct-num">{{ occupancyPercent }}</span><span class="ring-pct-sign">%</span>
+                </div>
+              </div>
+
+              <!-- Right: Clean Typography & Status Badge -->
+              <div class="ring-metric-content font-display">
+                <div class="ring-hero-val">
+                  <span class="ring-big-num font-num">{{ currentOccupancy }}</span>
+                  <span class="ring-val-unit">shoppers</span>
+                </div>
+
+                <!-- Dynamic Status Badge -->
+                <div class="ring-badge-row">
+                  <span class="cap-status-pill" [class.danger]="isSurgeSimulated || occupancyStatus === 'critical'" [class.warning]="occupancyStatus === 'warning'">
+                    <span class="pill-dot"></span>
+                    {{ (isSurgeSimulated || occupancyStatus === 'critical') ? 'Capacity Alert (>80%)' : (occupancyStatus === 'warning' ? 'Moderate Flow' : 'Safe Occupancy') }}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card Bottom Benchmark -->
+            <div class="card-vibe-footer">
+              <span class="sub-hint font-display" *ngIf="!isSurgeSimulated && occupancyPercent < 80">{{ remainingSafeSpots }} spots left · Limit 240 pax</span>
+              <span class="sub-hint font-display text-danger" *ngIf="isSurgeSimulated || occupancyPercent >= 80">Exceeded 80% safety limit (240 pax)!</span>
+            </div>
+          </div>
+
+          <!-- Card 2: Shopper Volume (Option V1: Neutral Chassis + Split Chips + 3px TM Orange Top Accent) -->
+          <div class="card-vibe obsidian-kpi-card volume-ops-card">
+            <div class="card-vibe-header">
+              <span class="card-title font-display">Shopper volume</span>
+              <span class="ai-chip font-mono" title="EdgeVision AI filter: uniform-filter (Custom Policy)">AI filtered</span>
+            </div>
+
+            <div class="kpi-main-stat-row">
+              <div class="kpi-val-group">
+                <span class="kpi-big-num">{{ todayEntries | number }}</span>
+                <span class="kpi-unit font-display">today</span>
+              </div>
+              <span class="volume-delta-pill font-num">+14.2% vs yest</span>
+            </div>
+
+            <!-- 2-Chip Shoppers vs Staff Breakdown -->
+            <div class="volume-split-tiles font-display">
+              <div class="vol-mini-tile vol-shoppers">
+                <span class="vol-tile-label">Shoppers</span>
+                <span class="vol-tile-val font-num">93.5%</span>
+              </div>
+              <div class="vol-mini-tile vol-staff">
+                <span class="vol-tile-label">Staff excl</span>
+                <span class="vol-tile-val font-num">{{ staffExcludedCount }} (6.5%)</span>
+              </div>
+            </div>
+
+            <div class="card-vibe-footer split-footer font-display">
+              <span class="sub-hint"><strong class="footer-strong font-num">{{ rawDetectedTracks | number }}</strong> total tracks</span>
+              <button class="kpi-footer-link font-display" (click)="setView('cameras')" title="Open CCTV Camera Fleet">
+                Cameras ↗
+              </button>
+            </div>
+          </div>
+
+          <!-- Card 3: Checkout Wait & Live POS Counters (Extracted from Hero) -->
+          <div class="card-vibe obsidian-kpi-card checkout-ops-card">
+            <div class="card-vibe-header">
+              <span class="card-title font-display">Checkout wait</span>
+              <span class="kpi-status-badge font-num" [ngClass]="'flow-' + checkoutFlowState">
+                {{ checkoutFlowState === 'fast' ? 'FAST FLOW' : (checkoutFlowState === 'moderate' ? 'EASING' : 'DELAY') }}
+              </span>
+            </div>
+
+            <div class="kpi-main-stat-row">
+              <div class="kpi-val-group">
+                <span class="kpi-big-num font-num" [class.text-danger]="checkoutFlowState === 'delay'" [class.text-warn]="checkoutFlowState === 'moderate'">
+                  {{ checkoutWaitMinutes }}
+                </span>
+                <span class="kpi-unit font-display">min avg</span>
+              </div>
+              <span class="queue-count-pill font-num" [class.is-surge]="isSurgeSimulated">
+                {{ checkoutQueueCount }} queued
+              </span>
+            </div>
+
+            <!-- Live 3 POS Tiles -->
+            <div class="pos-tiles-grid font-display">
+              <button 
+                *ngFor="let pos of checkoutCounters" 
+                type="button"
+                class="pos-mini-tile"
+                [ngClass]="['pos-' + pos.state, pos.clickable ? 'pos-clickable' : '']"
+                [disabled]="!pos.clickable"
+                (click)="pos.clickable && togglePos3()"
+                [title]="pos.clickable ? 'Click to toggle POS #3 Cashier Counter' : pos.label + ' live count'">
+                <span class="pos-name font-num">{{ pos.label }}</span>
+                <span class="pos-status font-num">{{ pos.value }}</span>
+              </button>
+            </div>
+
+            <div class="card-vibe-footer split-footer font-display">
+              <span class="sub-hint" title="Camera: CAM-03">Cashier counters</span>
+              <span class="sub-hint">{{ isPos3Activated ? '3/3 POS open' : 'Alert > 3.0m' }}</span>
+            </div>
+          </div>
+
+          <!-- Card 4: Shopper Sentiment & Mood (EdgeVision AI sentiment-v2) -->
+          <div class="card-vibe obsidian-kpi-card sentiment-kpi-card">
+            <div class="card-vibe-header">
+              <span class="card-title font-display card-title-live">
+                Shopper mood
+                <span class="mood-live-dot" [class.is-alert]="sentimentStats.isAlert"></span>
+              </span>
+              <span class="ai-chip font-mono" title="Sentiment telemetry: facial expression index">Sentiment</span>
+            </div>
+
+            <div class="kpi-main-stat-row">
+              <div class="kpi-val-group">
+                <span class="kpi-big-num font-num" [class.text-emerald]="!sentimentStats.isAlert" [class.text-warn]="sentimentStats.isAlert">
+                  {{ sentimentStats.positive }}%
+                </span>
+                <span class="kpi-unit font-display">Positive</span>
+              </div>
+              <span class="sentiment-delta font-num" [class.is-neg]="sentimentStats.isAlert">
+                {{ sentimentStats.delta }}
+              </span>
+            </div>
+
+            <!-- 3-Segment Ratio Gauge -->
+            <div class="sentiment-bar-block font-display">
+              <div class="sentiment-labels font-num">
+                <span class="lbl-happy">😊 {{ sentimentStats.happy }}%</span>
+                <span class="lbl-calm">😌 {{ sentimentStats.calm }}%</span>
+                <span class="lbl-frust" [class.is-surge]="isSurgeSimulated">😟 {{ sentimentStats.frustrated }}%</span>
+              </div>
+              <div class="sentiment-track">
+                <div class="seg-happy" [style.width.%]="sentimentStats.happy"></div>
+                <div class="seg-calm" [style.width.%]="sentimentStats.calm"></div>
+                <div class="seg-frustrated" [style.width.%]="sentimentStats.frustrated"></div>
+              </div>
+            </div>
+
+            <div class="card-vibe-footer split-footer font-display">
+              <span class="sub-hint">{{ sentimentStats.isAlert ? 'Focus:' : 'Best:' }} <strong class="footer-strong">{{ sentimentStats.topZone }}</strong></span>
+              <button class="kpi-footer-link font-display" (click)="setView('reports')">
+                Report →
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ROW 2: LIVE SURVEILLANCE & EDGE AI ALERTS -->
+        <div class="surveillance-cards-row">
+          
+          <!-- Card 4: Live Camera Stream Widget (Decluttered Executive Telemetry) -->
+          <div class="card-vibe camera-stream-card">
+            <div class="card-vibe-header">
+              <div class="camera-title-wrap">
+                <span class="card-title font-display">Live camera</span>
+                <span class="live-stream-badge font-display">
+                  <span class="live-dot-pulse"></span>
+                  LIVE
+                </span>
+              </div>
+              <div class="camera-dropdown-wrap">
+                <select class="camera-select-dropdown font-display" [ngModel]="activeCctvIndex" (ngModelChange)="switchCctv($event)" [title]="currentCctv.code + ' · Store #04 · Flagship'">
+                  <option *ngFor="let cam of cctvFeeds; let idx = index; trackBy: trackByCamCode" [value]="idx">
+                    {{ cam.name }}
+                  </option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Sunken CCTV Screen Housing -->
+            <div class="cctv-screen-housing">
+              <!-- Camera stream viewport -->
+              <div class="cctv-viewport">
+                <div class="cctv-video-canvas">
+                  <div class="cctv-grid-overlay"></div>
+                  <div class="cctv-scanline"></div>
+
+                  <!-- Simulated CCTV Store Backdrop with Walking Pedestrians / Flow -->
+                  <div class="cctv-scene">
+                    <div class="cctv-store-backdrop">
+                      <img [src]="currentCctv.image" class="cctv-feed-img" [alt]="currentCctv.name + ' Stream'">
+                      <div class="cctv-vignette-overlay"></div>
+
+                      <!-- Clean Single-Line AI Bounding Boxes -->
+                      <div class="vision-bbox box-male-shopper" title="EdgeVision AI #TRK-2104 · Confidence 98.7%">
+                        <span class="bbox-tag tag-male font-mono">Male 43y · Happy</span>
+                      </div>
+                      <div class="vision-bbox box-female-shopper" title="EdgeVision AI #TRK-2101 · Confidence 99.1%">
+                        <span class="bbox-tag tag-female font-mono">Female 28y · Calm</span>
+                      </div>
+                      <div class="vision-bbox box-staff-excluded" title="EdgeVision AI #TRK-2092 · Excluded from shopper count">
+                        <span class="bbox-tag tag-staff font-mono">Staff (Excl)</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Minimal CCTV HUD Time Tag -->
+                  <div class="cctv-hud-top" title="1080p HD · 30 FPS · face-v2 + pedestrian-v2 Active">
+                    <span class="cctv-hud-tag font-num"><span class="rec-red-dot"></span> {{ currentTimeString }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- CCTV Controls Well (Clean & Minimal) -->
+              <div class="cctv-controls-well">
+                <div class="cctv-btn-group">
+                  <button class="cctv-well-btn" (click)="prevCctv()" title="Previous Camera">
+                    <svg viewBox="0 0 24 24" fill="none" class="ctrl-svg"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                  <button class="cctv-well-btn" (click)="nextCctv()" title="Next Camera">
+                    <svg viewBox="0 0 24 24" fill="none" class="ctrl-svg"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                </div>
+
+                <div class="cctv-stream-info font-display">
+                  <span class="cctv-detect-count font-num" title="Edge AI Latency: 149ms · face-v2 & pedestrian-v2 active">
+                    <span class="online-indicator"></span> Signal healthy
+                  </span>
+                  <button class="cctv-popout-link font-display" (click)="openOverviewCameraInFleet()">
+                    Open fleet view ↗
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 4b: Hourly Crossline Flow (Style 2A-1 · Clean Executive Summary) -->
+          <div class="card-vibe crossline-flow-card" [class.is-surge]="isSurgeSimulated">
+            <div class="crossline-header">
+              <div class="crossline-title-col">
+                <span class="card-title font-display">Hourly crossline</span>
+                <div class="crossline-subline font-display" title="POST /PERSONFLOW/flow/crossline/statistics">
+                  {{ crosslineChart.headerBadgeLabel }} · <strong class="crossline-peak-emph" [class.is-surge]="isSurgeSimulated">{{ crosslineChart.peakWindowLabel }}</strong>
+                </div>
+              </div>
+              <div class="crossline-controls-col">
+                <div class="crossline-tf-toggle" role="tablist" aria-label="Crossline timeframe">
+                  <button type="button" class="tf-chip font-display" [class.active]="crosslineTimeframe === '1D'" (click)="setCrosslineTimeframe('1D')">1D</button>
+                  <button type="button" class="tf-chip font-display" [class.active]="crosslineTimeframe === '7D'" (click)="setCrosslineTimeframe('7D')">7D</button>
+                </div>
+                <div class="crossline-legend font-mono">
+                  <span class="leg-item"><span class="leg-dot enter"></span>Enter</span>
+                  <span class="leg-item"><span class="leg-dot exit"></span>Exit</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2A-1 Body: Scale Grid (250 / 125 / 0) + 5 Rounded Vertical Slot Wells -->
+            <div class="crossline-stage">
+              <div class="crossline-plot-area">
+                <!-- Y-Axis Labels aligned to exact 100% / 50% / 0% gridlines -->
+                <div class="crossline-y-axis font-mono" aria-hidden="true">
+                  <span class="y-tick y-top">{{ crosslineChart.scaleLabels[0] }}</span>
+                  <span class="y-tick y-mid">{{ crosslineChart.scaleLabels[1] }}</span>
+                  <span class="y-tick y-bot">{{ crosslineChart.scaleLabels[2] }}</span>
+                </div>
+
+                <!-- Dashed Horizontal Gridlines + 5 Interactive Slot Wells -->
+                <div class="crossline-slots-frame">
+                  <div class="crossline-grid-lines" aria-hidden="true">
+                    <div class="grid-rule grid-top"></div>
+                    <div class="grid-rule grid-mid"></div>
+                    <div class="grid-rule grid-bot"></div>
+                  </div>
+
+                  <div class="crossline-slots-grid">
+                    <button
+                      type="button"
+                      *ngFor="let slot of crosslineChart.slots; let idx = index"
+                      class="crossline-slot-well"
+                      [class.is-peak]="slot.isPeak"
+                      [class.is-selected]="selectedCrosslineIdx === idx"
+                      (click)="selectCrosslineSlot(idx)"
+                      [title]="slot.fullWindow + ' · Enter ' + slot.enter + ' / Exit ' + slot.exit"
+                    >
+                      <div class="slot-bar-canvas">
+                        <div class="slot-pair-col">
+                          <span class="slot-val-label font-mono">{{ slot.enterLabel }}</span>
+                          <div class="slot-twin-bars">
+                            <span class="bar-cap bar-enter" [style.height.%]="slot.enterPct"></span>
+                            <span class="bar-cap bar-exit" [style.height.%]="slot.exitPct"></span>
+                          </div>
+                        </div>
+                      </div>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- X-Axis Labels aligned under each slot well -->
+              <div class="crossline-x-axis font-mono">
+                <button
+                  type="button"
+                  *ngFor="let slot of crosslineChart.slots; let idx = index"
+                  class="x-tick-btn"
+                  [class.is-peak]="slot.isPeak"
+                  [class.is-selected]="selectedCrosslineIdx === idx"
+                  (click)="selectCrosslineSlot(idx)"
+                >
+                  {{ slot.label }}
+                </button>
+              </div>
+            </div>
+
+            <!-- Interactive Slot Inspection Footer -->
+            <div class="crossline-footer-bar">
+              <div class="cf-readout font-mono">
+                <span class="cf-slot-pill">{{ crosslineChart.selectedSlot.label }}</span>
+                <span class="cf-metric cf-enter">In <strong>{{ crosslineChart.selectedSlot.enter }}</strong></span>
+                <span class="cf-sep">·</span>
+                <span class="cf-metric cf-exit">Out <strong>{{ crosslineChart.selectedSlot.exit }}</strong></span>
+              </div>
+              <button type="button" class="cf-action-link font-display" (click)="setView('forecast')" title="Open Footfall Forecast & Staffing">
+                {{ crosslineChart.selectedSlot.net >= 0 ? ('+' + crosslineChart.selectedSlot.net + ' net') : (crosslineChart.selectedSlot.net + ' net') }} →
+              </button>
+            </div>
+          </div>
+
+          <!-- Card 5: Real-Time Vision AI Alerts (Telemetry Grounded - Hybrid 1A + 1C) -->
+          <div class="card-vibe vision-alerts-card">
+            <div class="card-vibe-header">
+              <div class="alerts-header-left">
+                <span class="card-title font-display">Vision AI alerts</span>
+                <span class="alerts-count-badge font-num" [class.all-clear]="openAlertCount === 0">
+                  {{ openAlertCount > 0 ? (openAlertCount + ' NEW') : 'ALL TRIAGED' }}
+                </span>
+              </div>
+              <button class="surge-trigger-btn font-display" (click)="simulateSurge()" [class.surge-active]="isSurgeSimulated">
+                <span class="bolt-icon">⚡</span>
+                {{ isSurgeSimulated ? 'Reset surge' : 'Simulate surge' }}
+              </button>
+            </div>
+
+            <!-- Floating Capsule Filter Bar (1C Pill Vibe) -->
+            <div class="alerts-filter-bar font-display">
+              <button class="alert-pill-btn" [class.active]="activeAlertFilter === 'all'" (click)="setAlertFilter('all')">
+                All (4)
+              </button>
+              <button class="alert-pill-btn" [class.active]="activeAlertFilter === 'safety'" (click)="setAlertFilter('safety')">
+                Critical ({{ criticalAlertCount }})
+              </button>
+              <button class="alert-pill-btn" [class.active]="activeAlertFilter === 'queue'" (click)="setAlertFilter('queue')">
+                Queue (1)
+              </button>
+              <button class="alert-pill-btn" [class.active]="activeAlertFilter === 'staff'" (click)="setAlertFilter('staff')">
+                Staff (2)
+              </button>
+            </div>
+
+            <!-- Incident Feed Items (1A Triage Strip + 1C Capsule Action Pills) -->
+            <div class="vision-alert-list font-display">
+              <div 
+                *ngFor="let alt of filteredVisionAlerts" 
+                class="vision-alert-item" 
+                [ngClass]="'severity-' + alt.severity"
+                [class.is-triaged]="isAlertTriaged(alt.id)">
+                <div class="alt-top-row">
+                  <div class="alt-title-wrap">
+                    <span class="severity-dot" [ngClass]="{'ping-dot': alt.severity === 'critical' && !isAlertTriaged(alt.id)}"></span>
+                    <span class="alt-title">{{ alt.title }}</span>
+                  </div>
+                  <span class="alt-time font-num">{{ alt.time }}</span>
+                </div>
+                <p class="alt-desc">{{ alt.desc }}</p>
+                <div class="alt-footer-row font-mono">
+                  <span class="alt-source">{{ alt.cam }} · <span class="alt-attr">{{ alt.modelAttr }}</span></span>
+                  <button
+                    class="alt-action-pill font-display"
+                    [ngClass]="'action-' + alt.severity"
+                    [class.is-done]="isAlertTriaged(alt.id)"
+                    [title]="isAlertTriaged(alt.id) ? 'Click to reopen alert' : 'Triage in place & focus camera'"
+                    (click)="handleAlertAction(alt)">
+                    {{ alt.action }}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Ingestion Status Strip -->
+            <div class="alerts-card-footer font-display">
+              <div class="feed-status-left" title="Edge AI Stream: HTTP 200 OK">
+                <span class="status-live-dot"></span>
+                <span>Live telemetry <strong>active</strong></span>
+              </div>
+              <button class="view-all-logs-btn font-display" (click)="setView('reports')">
+                View Demographics Report →
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ROW 3 (OPTION 2): OPERATIONAL SPLIT — RECONCILED ZONES (58%) + SHOPPER PROFILE & GOAL (42%) -->
+        <div class="row3-operational-split">
+          <!-- Left Block: Interactive Camera Zone Distribution (Sums strictly to currentOccupancy) -->
+          <div class="card-vibe row3-card zone-dist-card">
+            <div class="row3-card-header">
+              <div class="row3-header-left">
+                <span class="card-title font-display" [title]="currentOccupancy + ' inside across 4 zones'">Camera zone distribution</span>
+                <span class="row3-sub-hint font-display">Click zone to switch camera</span>
+              </div>
+              <button type="button" class="row3-action-link font-display" (click)="setView('cameras')">
+                View Camera Fleet →
+              </button>
+            </div>
+
+            <div class="zone-mini-grid">
+              <button
+                type="button"
+                *ngFor="let z of storeCameraZones"
+                class="zone-mini-tile"
+                [ngClass]="'status-' + z.statusType"
+                [class.is-viewing]="activeCctvIndex === z.camIdx"
+                (click)="switchCctv(z.camIdx)"
+                [title]="'Switch Live camera to ' + z.camId + ' (' + z.name + ')'"
+              >
+                <div class="zmt-main">
+                  <div class="zmt-left">
+                    <div class="zmt-title-row">
+                      <span class="zmt-dot"></span>
+                      <span class="zmt-name font-display">{{ z.code }} {{ z.name }}</span>
+                      <span class="zmt-live-tag font-mono" *ngIf="activeCctvIndex === z.camIdx">LIVE</span>
+                    </div>
+                    <div class="zmt-sub font-mono">{{ z.camId }} · {{ z.subMeta }}</div>
+                  </div>
+                  <div class="zmt-right">
+                    <span class="zmt-val font-num">{{ z.count }}</span>
+                    <span class="zmt-unit font-display">pax</span>
+                  </div>
+                </div>
+                <div class="zmt-bar-track">
+                  <div class="zmt-bar-fill" [style.width.%]="z.pct"></div>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right Block: Real Webhook Demographics (gender-profile + age-bracket) & Daily Goal -->
+          <div class="card-vibe row3-card profile-goal-card">
+            <div class="row3-card-header">
+              <div class="row3-header-left">
+                <span class="card-title font-display" title="Demographics telemetry: gender & age brackets">Shopper profile &amp; daily target</span>
+              </div>
+              <button type="button" class="row3-action-link font-display" (click)="setView('reports')">
+                Demographics →
+              </button>
+            </div>
+
+            <div class="profile-goal-body">
+              <div class="pg-gender-block">
+                <div class="pg-gender-labels font-display">
+                  <span class="pg-female">
+                    Female <strong>{{ shopperDemographics.femalePct }}%</strong>
+                    <span class="pg-count font-num">({{ shopperDemographics.femaleCount | number }})</span>
+                  </span>
+                  <span class="pg-age-pill font-mono">Peak Age: {{ shopperDemographics.peakAge }}</span>
+                  <span class="pg-male">
+                    Male <strong>{{ shopperDemographics.malePct }}%</strong>
+                    <span class="pg-count font-num">({{ shopperDemographics.maleCount | number }})</span>
+                  </span>
+                </div>
+                <div class="pg-dual-bar" aria-label="Female vs Male ratio">
+                  <div class="pg-bar-female" [style.width.%]="shopperDemographics.femalePct"></div>
+                  <div class="pg-bar-male" [style.width.%]="shopperDemographics.malePct"></div>
+                </div>
+              </div>
+
+              <div class="pg-target-row font-display">
+                <span class="pg-target-lbl">
+                  Daily Visit Target: <strong class="font-num">{{ todayEntries | number }} / {{ storeTargetGoal | number }}</strong>
+                </span>
+                <div class="pg-target-meter">
+                  <div class="pg-target-track">
+                    <div class="pg-target-fill" [style.width.%]="dailyGoalPercent"></div>
+                  </div>
+                  <span class="pg-target-pct font-num">{{ dailyGoalPercent }}%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ================= FULL HEATMAP VIEW (IMAGE 2) ================= -->
+      <div class="heatmap-full-page" [style.display]="currentView === 'heatmap' ? 'block' : 'none'">
+        <!-- Top Nav Pill -->
+        <div class="back-nav-bar">
+          <button class="back-btn font-display" (click)="setView('overview')">
+            <svg viewBox="0 0 24 24" fill="none" class="back-icon"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Back to Dashboard
+          </button>
+          <div class="view-status-tag font-display">
+            <span class="live-dot-pulse"></span>
+            Store Heatmap Calibrated View · {{ storeZones.length }} Monitored Zones
+          </div>
+        </div>
+
+        <div class="dashboard-row two-col heatmap-split-row">
+          <!-- Left: Store Traffic Heatmap -->
+          <section class="panel-box apple-card-hover full-heatmap-card">
+            <div class="panel-head heatmap-panel-head">
+              <div>
+                <h3 class="font-display">Store Traffic Heatmap</h3>
+                <p class="panel-sub">Calibrated to this store's floor plan, click a zone for detail <span class="api-tag font-num">statistics/HeatMapByTime</span></p>
+              </div>
+
+              <!-- Real-time Thermal Gaussian KDE Controls Toolbar -->
+              <div class="heatmap-ctrls-toolbar">
+                <!-- Mode Switcher -->
+                <div class="ctrl-btn-group">
+                  <button 
+                    class="ctrl-tab-btn" 
+                    [class.active]="heatmapDisplayMode === 'kde'" 
+                    (click)="setHeatmapDisplayMode('kde')"
+                    title="Continuous Gaussian Kernel Density Estimation">
+                    🔥 Thermal KDE
+                  </button>
+                  <button 
+                    class="ctrl-tab-btn" 
+                    [class.active]="heatmapDisplayMode === 'composite'" 
+                    (click)="setHeatmapDisplayMode('composite')"
+                    title="Composite Thermal & Architectural CAD">
+                    ⚡ Composite
+                  </button>
+                  <button 
+                    class="ctrl-tab-btn" 
+                    [class.active]="heatmapDisplayMode === 'cad'" 
+                    (click)="setHeatmapDisplayMode('cad')"
+                    title="Pure CAD Wireframe Floor Plan">
+                    📐 Zone CAD
+                  </button>
+                </div>
+
+                <!-- Palette Switcher -->
+                <div class="ctrl-btn-group" *ngIf="heatmapDisplayMode !== 'cad'">
+                  <button 
+                    class="ctrl-tab-btn mini" 
+                    [class.active]="heatmapPalette === 'turbo'" 
+                    (click)="setHeatmapPalette('turbo')">
+                    Turbo
+                  </button>
+                  <button 
+                    class="ctrl-tab-btn mini" 
+                    [class.active]="heatmapPalette === 'inferno'" 
+                    (click)="setHeatmapPalette('inferno')">
+                    Inferno
+                  </button>
+                  <button 
+                    class="ctrl-tab-btn mini" 
+                    [class.active]="heatmapPalette === 'amber'" 
+                    (click)="setHeatmapPalette('amber')">
+                    TM Amber
+                  </button>
+                </div>
+
+                <!-- Opacity Alpha Slider -->
+                <div class="alpha-slider-wrap font-num" *ngIf="heatmapDisplayMode !== 'cad'">
+                  <span>Alpha:</span>
+                  <input type="range" min="40" max="100" [(ngModel)]="heatmapAlpha" (input)="renderThermalHeatmap()" class="heat-range">
+                  <span>{{ heatmapAlpha }}%</span>
+                </div>
+
+                <!-- Pins Toggle -->
+                <button 
+                  class="pin-toggle-btn font-num" 
+                  [class.active]="showHeatmapPins" 
+                  (click)="toggleHeatmapPins()"
+                  title="Toggle Hotspot Callout Pins">
+                  📍 Pins
+                </button>
+              </div>
+            </div>
+
+            <!-- Calibrated Floorplan SVG & Real Thermal Canvas Overlay -->
+            <div class="store-map-wrap large-map" [class.mode-kde]="heatmapDisplayMode === 'kde'">
+              <svg viewBox="0 0 1000 580" class="store-map-svg" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <pattern id="cadGrid" width="25" height="25" patternUnits="userSpaceOnUse">
+                    <path d="M 25 0 L 0 0 0 25" fill="none" class="cad-grid-stroke" />
+                  </pattern>
+                  <radialGradient id="heatGlowHot" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#f5821f" stop-opacity="0.5" />
+                    <stop offset="65%" stop-color="#ef4444" stop-opacity="0.25" />
+                    <stop offset="100%" stop-color="#ef4444" stop-opacity="0" />
+                  </radialGradient>
+                  <radialGradient id="heatGlowMed" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.35" />
+                    <stop offset="70%" stop-color="#f59e0b" stop-opacity="0.1" />
+                    <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+                  </radialGradient>
+                  <radialGradient id="heatGlowLow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#10b981" stop-opacity="0.25" />
+                    <stop offset="70%" stop-color="#10b981" stop-opacity="0.06" />
+                    <stop offset="100%" stop-color="#10b981" stop-opacity="0" />
+                  </radialGradient>
+                </defs>
+
+                <!-- Base Frame & Grid -->
+                <rect x="15" y="15" width="970" height="550" rx="14" class="cad-blueprint-base" />
+                <rect x="15" y="15" width="970" height="550" rx="14" fill="url(#cadGrid)" />
+                <rect x="25" y="25" width="950" height="530" rx="10" fill="none" class="cad-blueprint-wall" stroke-width="2.5" />
+
+                <!-- Architectural Corner Crosshairs -->
+                <g class="cad-crosshairs">
+                  <path d="M 20 35 L 35 35 M 35 20 L 35 35" class="crosshair-stroke" />
+                  <path d="M 980 35 L 965 35 M 965 20 L 965 35" class="crosshair-stroke" />
+                  <path d="M 20 545 L 35 545 M 35 560 L 35 545" class="crosshair-stroke" />
+                  <path d="M 980 545 L 965 545 M 965 560 L 965 545" class="crosshair-stroke" />
+                </g>
+
+                <!-- Architectural Floorplan Meta Headers -->
+                <g class="cad-meta-header font-display">
+                  <text x="45" y="48" class="cad-title">TM POINT FLAGSHIP EXPERIENCE CENTRE · LEVEL 1</text>
+                  <text x="45" y="62" class="cad-subtitle font-num">SCALE 1:100 · 450 m² MONITORED AREA · CALIBRATED 2026</text>
+                  <text x="945" y="48" text-anchor="end" class="cad-compass font-num">▲ N 0°</text>
+                </g>
+
+                <!-- Main Entrance Architecture (Bottom Center) -->
+                <g class="cad-entrance-marking">
+                  <rect x="420" y="552" width="160" height="10" class="cad-door-frame" />
+                  <line x1="430" y1="557" x2="492" y2="557" class="cad-door-glass" />
+                  <line x1="508" y1="557" x2="570" y2="557" class="cad-door-glass" />
+                  <text x="500" y="534" font-size="10" font-weight="800" text-anchor="middle" class="cad-entrance-text font-display">
+                    ▲ MAIN STORE ENTRANCE
+                  </text>
+                </g>
+
+                <!-- North Exit Architecture (Right) -->
+                <g class="cad-exit-marking">
+                  <rect x="966" y="410" width="12" height="60" class="cad-door-frame" />
+                  <text x="960" y="445" font-size="9" font-weight="800" text-anchor="end" class="cad-exit-text font-display">
+                    NORTH EXIT ▶
+                  </text>
+                </g>
+
+                <!-- Camera Sensor Positions with FOV Cones -->
+                <g class="cad-cameras-layer">
+                  <!-- CAM-01 Entrance Door -->
+                  <g class="camera-marker" (click)="openCameraDrawer(cameraList[0])" title="Click to view CAM-01 Entrance">
+                    <polygon points="500,552 420,470 580,470" class="cad-fov-cone" />
+                    <circle cx="500" cy="552" r="8" class="cam-dot-base" />
+                    <circle cx="500" cy="552" r="4" class="cam-dot-pulse" />
+                    <text x="500" y="570" class="cam-marker-lbl font-num">CAM-01</text>
+                  </g>
+                  <!-- CAM-02 Central Aisle & Smart Home -->
+                  <g class="camera-marker" (click)="openCameraDrawer(cameraList[1])" title="Click to view CAM-02 Lounge & IoT">
+                    <polygon points="500,287 420,360 580,360" class="cad-fov-cone" />
+                    <circle cx="500" cy="287" r="8" class="cam-dot-base" />
+                    <circle cx="500" cy="287" r="4" class="cam-dot-pulse" />
+                    <text x="500" y="278" class="cam-marker-lbl font-num">CAM-02</text>
+                  </g>
+                  <!-- CAM-03 Cashier / Services Ceiling Mount -->
+                  <g class="camera-marker" (click)="openCameraDrawer(cameraList[2])" title="Click to view CAM-03 Cashiers">
+                    <polygon points="750,132 670,210 830,210" class="cad-fov-cone" />
+                    <circle cx="750" cy="132" r="8" class="cam-dot-base" />
+                    <circle cx="750" cy="132" r="4" class="cam-dot-pulse hot" />
+                    <text x="750" y="122" class="cam-marker-lbl font-num">CAM-03</text>
+                  </g>
+                  <!-- CAM-04 Support / Egress Corridor -->
+                  <g class="camera-marker" (click)="openCameraDrawer(cameraList[3])" title="Click to view CAM-04 Support & Exit">
+                    <polygon points="915,340 850,265 975,265" class="cad-fov-cone" />
+                    <circle cx="915" cy="340" r="8" class="cam-dot-base" />
+                    <circle cx="915" cy="340" r="4" class="cam-dot-pulse" />
+                    <text x="915" y="332" class="cam-marker-lbl font-num">CAM-04</text>
+                  </g>
+                </g>
+
+                <!-- Zones Layer -->
+                <g class="cad-zones-layer">
+                  <g 
+                    *ngFor="let zone of storeZones" 
+                    class="cad-zone-group" 
+                    [class.active]="selectedZone?.id === zone.id || hoveredZone?.id === zone.id"
+                    [class.is-bottleneck]="zone.trafficScore >= 80"
+                    (mouseenter)="setHoveredZone(zone)" 
+                    (mouseleave)="setHoveredZone(null)"
+                    (click)="selectZone(zone)"
+                    (dblclick)="openDrawerForZone(zone)"
+                    style="cursor: pointer;">
+                    
+                    <!-- Underlay Thermal Heat Halo -->
+                    <ellipse 
+                      [attr.cx]="zone.x + zone.w / 2" 
+                      [attr.cy]="zone.y + zone.h / 2" 
+                      [attr.rx]="zone.w * 0.58" 
+                      [attr.ry]="zone.h * 0.62" 
+                      [attr.fill]="getZoneThermalFill(zone.trafficScore)" 
+                      class="thermal-halo-ellipse" 
+                      pointer-events="none" 
+                    />
+
+                    <!-- Zone Base Plate -->
+                    <rect 
+                      [attr.x]="zone.x" 
+                      [attr.y]="zone.y" 
+                      [attr.width]="zone.w" 
+                      [attr.height]="zone.h" 
+                      rx="8" 
+                      class="cad-zone-rect"
+                      [attr.fill]="getZoneFill(zone.trafficScore)" 
+                      [attr.stroke]="getZoneBorderColor(zone.trafficScore, selectedZone?.id === zone.id || hoveredZone?.id === zone.id)"
+                      [attr.stroke-width]="selectedZone?.id === zone.id ? 2.5 : (hoveredZone?.id === zone.id ? 2 : 1.2)"
+                    />
+
+                    <!-- Corner Reticle Brackets (CAD architectural feel) -->
+                    <path 
+                      [attr.d]="'M ' + (zone.x + 8) + ' ' + (zone.y + 2) + ' L ' + (zone.x + 2) + ' ' + (zone.y + 2) + ' L ' + (zone.x + 2) + ' ' + (zone.y + 8)" 
+                      fill="none" 
+                      [attr.stroke]="getZoneBorderColor(zone.trafficScore, selectedZone?.id === zone.id)" 
+                      stroke-width="1.8" 
+                      pointer-events="none" 
+                    />
+                    <path 
+                      [attr.d]="'M ' + (zone.x + zone.w - 8) + ' ' + (zone.y + zone.h - 2) + ' L ' + (zone.x + zone.w - 2) + ' ' + (zone.y + zone.h - 2) + ' L ' + (zone.x + zone.w - 2) + ' ' + (zone.y + zone.h - 8)" 
+                      fill="none" 
+                      [attr.stroke]="getZoneBorderColor(zone.trafficScore, selectedZone?.id === zone.id)" 
+                      stroke-width="1.8" 
+                      pointer-events="none" 
+                    />
+
+                    <!-- Zone Header Bar: Code + Camera Tag -->
+                    <g class="cad-zone-header-group">
+                      <rect 
+                        [attr.x]="zone.x + 8" 
+                        [attr.y]="zone.y + 8" 
+                        width="38" 
+                        height="18" 
+                        rx="4" 
+                        class="zone-code-pill" 
+                      />
+                      <text 
+                        [attr.x]="zone.x + 27" 
+                        [attr.y]="zone.y + 19" 
+                        font-size="9" 
+                        font-weight="800" 
+                        text-anchor="middle" 
+                        dominant-baseline="middle" 
+                        class="zone-code-text font-num">
+                        {{ zone.code }}
+                      </text>
+
+                      <!-- Camera Coverage Tag -->
+                      <text 
+                        [attr.x]="zone.x + zone.w - 10" 
+                        [attr.y]="zone.y + 19" 
+                        font-size="8.5" 
+                        font-weight="700" 
+                        text-anchor="end" 
+                        dominant-baseline="middle" 
+                        class="zone-cam-text font-num">
+                        {{ zone.cameraCover }}
+                      </text>
+                    </g>
+
+                    <!-- Zone Title & Subtitle (Always Horizontal & Centered!) -->
+                    <text 
+                      class="cad-zone-title font-display" 
+                      [attr.x]="zone.x + zone.w / 2" 
+                      [attr.y]="zone.y + (zone.h >= 110 ? 50 : 42)" 
+                      [attr.font-size]="zone.w < 150 ? 10 : 12" 
+                      font-weight="800" 
+                      text-anchor="middle" 
+                      dominant-baseline="middle">
+                      {{ zone.name }}
+                    </text>
+                    <text 
+                      *ngIf="zone.sub" 
+                      class="cad-zone-sub font-display" 
+                      [attr.x]="zone.x + zone.w / 2" 
+                      [attr.y]="zone.y + (zone.h >= 110 ? 66 : 56)" 
+                      [attr.font-size]="zone.w < 150 ? 8 : 9" 
+                      text-anchor="middle" 
+                      dominant-baseline="middle">
+                      {{ zone.sub }}
+                    </text>
+
+                    <!-- Zone Metric Footer: Headcount & Dwell Time -->
+                    <g class="cad-zone-footer-group">
+                      <rect 
+                        [attr.x]="zone.x + 8" 
+                        [attr.y]="zone.y + zone.h - 24" 
+                        [attr.width]="zone.w - 16" 
+                        height="18" 
+                        rx="4" 
+                        class="zone-metric-bg" 
+                      />
+                      <text 
+                        [attr.x]="zone.x + 16" 
+                        [attr.y]="zone.y + zone.h - 13" 
+                        font-size="9" 
+                        font-weight="800" 
+                        class="zone-headcount font-num" 
+                        dominant-baseline="middle">
+                        👤 {{ isSurgeSimulated && zone.code === 'Z-07' ? '42' : (isSurgeSimulated && zone.code === 'Z-01' ? '58' : zone.trafficScore) }}
+                      </text>
+                      <text 
+                        [attr.x]="zone.x + zone.w - 16" 
+                        [attr.y]="zone.y + zone.h - 13" 
+                        font-size="8" 
+                        font-weight="700" 
+                        text-anchor="end" 
+                        class="zone-dwell font-num" 
+                        dominant-baseline="middle">
+                        ⏱ {{ zone.dwellMinutes }}m avg
+                      </text>
+                    </g>
+
+                    <!-- Bottleneck Alert Badge on High Heat Zones -->
+                    <g *ngIf="zone.trafficScore >= 80" class="cad-bottleneck-badge">
+                      <rect 
+                        [attr.x]="zone.x + zone.w / 2 - 38" 
+                        [attr.y]="zone.y - 9" 
+                        width="76" 
+                        height="18" 
+                        rx="9" 
+                        class="bottleneck-pill" 
+                      />
+                      <text 
+                        [attr.x]="zone.x + zone.w / 2" 
+                        [attr.y]="zone.y + 2" 
+                        font-size="8" 
+                        font-weight="800" 
+                        text-anchor="middle" 
+                        class="bottleneck-text font-num">
+                        🔥 HOT {{ isSurgeSimulated && zone.code === 'Z-07' ? '98%' : zone.trafficScore + '%' }}
+                      </text>
+                    </g>
+                  </g>
+                </g>
+              </svg>
+
+              <!-- Real HTML5 Canvas Gaussian Density Layer (256-level Turbo/Inferno/Amber LUT) -->
+              <canvas 
+                #thermalCanvas 
+                width="1000" 
+                height="580" 
+                class="thermal-density-canvas"
+                [class.hidden-cad]="heatmapDisplayMode === 'cad'">
+              </canvas>
+
+              <!-- Real-time Hotspot Callout Pins -->
+              <div class="heatmap-pins-layer" *ngIf="showHeatmapPins && heatmapDisplayMode !== 'cad'">
+                <div class="hotspot-pin danger font-display" style="top: 24.5%; left: 75.5%;">
+                  <span>🔥 CRITICAL QUEUE (POS 1-3): 14.2m DWELL</span>
+                </div>
+                <div class="hotspot-pin warning font-display" style="top: 50.5%; left: 34.5%;">
+                  <span>⚡ HIGH ENGAGEMENT: 5G PODS</span>
+                </div>
+                <div class="hotspot-pin warning font-display" style="top: 24.5%; left: 54.5%;">
+                  <span>⏱️ SERVICE WAITING (9.8m AVG)</span>
+                </div>
+                <div class="hotspot-pin success font-display" style="top: 92%; left: 50%;">
+                  <span>🚶 CONTINUOUS INFLOW (184 P/HR)</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Heatmap Spectrum Legend Bar -->
+            <div class="heatmap-legend-footer">
+              <div class="legend-row">
+                <span class="legend-lbl font-display">Quiet / Empty Aisle (0-20%)</span>
+                <span class="legend-title font-display">HUMAN OCCUPANCY & DWELL DENSITY (GAUSSIAN KDE)</span>
+                <span class="legend-lbl font-display text-rose">Critical Bottleneck (Peak 94%)</span>
+              </div>
+              <div 
+                class="legend-grad-bar spectrum-bar" 
+                [class.inferno]="heatmapPalette === 'inferno'" 
+                [class.amber]="heatmapPalette === 'amber'">
+              </div>
+              <div class="legend-ticks font-num">
+                <span>0 (Empty Aisle)</span>
+                <span>Light Dwell</span>
+                <span>Steady Influx</span>
+                <span>High Engagement</span>
+                <span>Bottleneck Queue</span>
+              </div>
+            </div>
+
+            <!-- Selected Zone Inspector Bar -->
+            <div class="active-zone-banner font-display" *ngIf="selectedZone">
+              <div class="banner-pill font-num">{{ selectedZone.code }}</div>
+              <div class="banner-main">
+                <span class="banner-title">{{ selectedZone.name }} <span class="banner-sub-text" *ngIf="selectedZone.sub">({{ selectedZone.sub }})</span></span>
+                <span class="banner-metrics">
+                  <strong>{{ selectedZone.trafficScore }}</strong> people detected · 
+                  Dwell time ~<strong>{{ selectedZone.dwellMinutes }}m</strong> · 
+                  <span class="text-cam-tag font-num">{{ selectedZone.cameraCover }}</span> · 
+                  <span [class.text-rose]="selectedZone.trafficScore >= 80" [class.text-emerald]="selectedZone.trafficScore < 80">
+                    {{ selectedZone.actionHint || 'Optimal Staffing' }}
+                  </span>
+                </span>
+              </div>
+              <button class="banner-inspect-btn font-display" (click)="openDrawerForZone(selectedZone)">
+                Inspect Camera ↗
+              </button>
+            </div>
+          </section>
+
+          <!-- Right: Zones Ranked by Traffic Leaderboard -->
+          <section class="panel-box apple-card-hover ranked-panel">
+            <div class="panel-head">
+              <div>
+                <h3 class="font-display">Zones Ranked by Traffic</h3>
+                <p class="panel-sub">Real-time occupancy & dwell time monitoring.</p>
+              </div>
+            </div>
+
+            <div class="ranked-zones-list">
+              <div 
+                *ngFor="let item of rankedZones" 
+                class="zone-rank-row"
+                [class.highlight]="hoveredZone?.id === item.zone.id || selectedZone?.id === item.zone.id"
+                (mouseenter)="setHoveredZone(item.zone)"
+                (mouseleave)="setHoveredZone(null)"
+                (click)="selectZone(item.zone)">
+                
+                <span class="rank-num font-num">{{ item.rank < 10 ? '0' + item.rank : item.rank }}</span>
+                <div class="rank-name-wrap">
+                  <span class="rank-name font-display">{{ item.zone.name }}</span>
+                  <span class="rank-cam font-num">{{ item.zone.code }} · {{ item.zone.cameraCover }} · dwell ~{{ item.zone.dwellMinutes }}m</span>
+                </div>
+                <div class="rank-bar-track">
+                  <div class="rank-bar-fill" [style.width.%]="item.pct" [style.background]="getRankBarFill(item.zone.trafficScore)"></div>
+                </div>
+                <span class="rank-score font-num">{{ item.zone.trafficScore }} 👤</span>
+              </div>
+            </div>
+
+            <div class="heatmap-ai-insight-box">
+              <div class="insight-head">
+                <span class="insight-badge font-display">⚡ VISIONAI RECOMMENDATION</span>
+                <span class="insight-time font-num">Live synced</span>
+              </div>
+              <div class="insight-body font-display">
+                <p class="insight-text">
+                  <strong>Z-07 (Cashier &amp; POS Checkout)</strong> has <strong>{{ checkoutQueueCount }} shoppers queued</strong> at <strong>{{ checkoutWaitMinutes }}m avg wait</strong>.
+                </p>
+                <div class="heatmap-insight-actions">
+                  <button type="button" class="insight-action-btn" (click)="togglePos3()">
+                    {{ isPos3Activated ? '✓ POS #3 Open (Return Standby)' : 'Open POS #3 Lane →' }}
+                  </button>
+                  <button type="button" class="insight-link-btn" (click)="setView('alerts')">Queue Alerts →</button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- ================= QUEUE ALERTS CENTER (FULL WORKFLOW) ================= -->
+      <div class="alerts-full-page" *ngIf="currentView === 'alerts'">
+        <div class="reports-header-nav">
+          <div class="nav-left-group">
+            <button class="back-btn font-display" (click)="setView('overview')">
+              <svg viewBox="0 0 24 24" fill="none" class="back-icon"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Back to Overview
+            </button>
+            <div class="report-title-block">
+              <h2 class="report-main-title font-display">Queue Alerts &amp; Incident Triage</h2>
+              <p class="report-main-sub">Real-time queue thresholds, safety triggers, and staff compliance audit synced with Overview</p>
+            </div>
+          </div>
+
+          <div class="reports-controls-bar">
+            <button type="button" class="surge-trigger-btn font-display" (click)="simulateSurge()" [class.surge-active]="isSurgeSimulated">
+              <span class="bolt-icon">⚡</span>
+              {{ isSurgeSimulated ? 'Reset surge' : 'Simulate surge' }}
+            </button>
+            <button type="button" class="export-report-btn font-display" (click)="togglePos3()">
+              {{ isPos3Activated ? '✓ POS #3 Active' : 'Open POS #3 Lane' }}
+            </button>
+          </div>
+        </div>
+
+        <!-- 3 Synced Summary KPIs -->
+        <div class="subview-kpi-grid">
+          <div class="card-vibe obsidian-kpi-card volume-ops-card">
+            <div class="card-vibe-header">
+              <span class="card-title font-display">Open incidents</span>
+              <span class="alerts-count-badge font-num" [class.all-clear]="openAlertCount === 0">
+                {{ openAlertCount > 0 ? (openAlertCount + ' ACTIVE') : 'ALL CLEAR' }}
+              </span>
+            </div>
+            <div class="kpi-main-stat-row">
+              <div class="kpi-val-group">
+                <span class="kpi-big-num">{{ openAlertCount }}</span>
+                <span class="kpi-unit font-display">awaiting triage</span>
+              </div>
+              <span class="kpi-status-badge font-num" [ngClass]="criticalAlertCount > 0 ? 'flow-delay' : 'flow-fast'">
+                {{ criticalAlertCount }} critical
+              </span>
+            </div>
+            <div class="card-vibe-footer split-footer font-display">
+              <span class="sub-hint">{{ triagedAlertCount }} resolved this shift</span>
+              <button type="button" class="kpi-footer-link font-display" (click)="setAlertFilter('all')">Reset filter</button>
+            </div>
+          </div>
+
+          <div class="card-vibe obsidian-kpi-card">
+            <div class="card-vibe-header">
+              <span class="card-title font-display">Checkout queue load</span>
+              <span class="kpi-status-badge font-num" [ngClass]="'flow-' + checkoutFlowState">
+                {{ checkoutFlowState === 'fast' ? 'FAST FLOW' : (checkoutFlowState === 'moderate' ? 'EASING' : 'DELAY') }}
+              </span>
+            </div>
+            <div class="kpi-main-stat-row">
+              <div class="kpi-val-group">
+                <span class="kpi-big-num">{{ checkoutWaitMinutes }}</span>
+                <span class="kpi-unit font-display">min avg wait</span>
+              </div>
+              <span class="queue-count-pill font-num" [class.is-surge]="isSurgeSimulated">{{ checkoutQueueCount }} queued</span>
+            </div>
+            <div class="card-vibe-footer split-footer font-display">
+              <span class="sub-hint">Target SLA: Under {{ alertThresholdMinutes }}m</span>
+              <span class="sub-hint">Cashier Zone Z-03</span>
+            </div>
+          </div>
+
+          <div class="card-vibe obsidian-kpi-card">
+            <div class="card-vibe-header">
+              <span class="card-title font-display">Cashier lanes active</span>
+              <span class="ai-chip font-mono">POS Control</span>
+            </div>
+            <div class="kpi-main-stat-row">
+              <div class="kpi-val-group">
+                <span class="kpi-big-num">{{ isPos3Activated ? '3 / 3' : '2 / 3' }}</span>
+                <span class="kpi-unit font-display">counters open</span>
+              </div>
+              <button type="button" class="alt-action-pill action-warning font-display" (click)="togglePos3()">
+                {{ isPos3Activated ? 'Standby POS #3' : 'Open POS #3 →' }}
+              </button>
+            </div>
+            <div class="card-vibe-footer split-footer font-display">
+              <span class="sub-hint">{{ autoEscalatePos3 ? 'Auto-escalate ON' : 'Manual escalation' }}</span>
+              <button type="button" class="kpi-footer-link font-display" (click)="inspectAlertCamera({ id: 'alt-02' })">View CAM-03 ↗</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2-Column Split: Incident Queue (Left) + Policy & Audit Log (Right) -->
+        <div class="reports-main-split subview-two-col">
+          <div class="reports-panel">
+            <div class="panel-header">
+              <div>
+                <h3 class="panel-title font-display">Active &amp; Triaged Queue</h3>
+                <p class="panel-sub">Syncs in real time with Overview alerts and live camera feeds</p>
+              </div>
+              <div class="alerts-filter-bar font-display">
+                <button class="alert-pill-btn" [class.active]="activeAlertFilter === 'all'" (click)="setAlertFilter('all')">All (4)</button>
+                <button class="alert-pill-btn" [class.active]="activeAlertFilter === 'safety'" (click)="setAlertFilter('safety')">Critical ({{ criticalAlertCount }})</button>
+                <button class="alert-pill-btn" [class.active]="activeAlertFilter === 'queue'" (click)="setAlertFilter('queue')">Queue (1)</button>
+                <button class="alert-pill-btn" [class.active]="activeAlertFilter === 'staff'" (click)="setAlertFilter('staff')">Staff (2)</button>
+                <button class="alert-pill-btn" [class.active]="activeAlertFilter === 'triaged'" (click)="setAlertFilter('triaged')">Resolved ({{ triagedAlertCount }})</button>
+              </div>
+            </div>
+
+            <div class="alerts-full-list">
+              <div
+                *ngFor="let alt of filteredVisionAlerts"
+                class="vision-alert-item full-alert-card"
+                [ngClass]="'severity-' + alt.severity"
+                [class.is-triaged]="isAlertTriaged(alt.id)">
+                <div class="alt-top-row">
+                  <div class="alt-title-wrap">
+                    <span class="severity-dot" [ngClass]="{'ping-dot': alt.severity === 'critical' && !isAlertTriaged(alt.id)}"></span>
+                    <span class="alt-title">{{ alt.title }}</span>
+                    <span class="alt-category-pill font-num">{{ alt.badge }}</span>
+                  </div>
+                  <span class="alt-time font-num">{{ alt.time }}</span>
+                </div>
+                <p class="alt-desc full-desc">{{ alt.desc }}</p>
+                <div class="alt-footer-row">
+                  <span class="alt-source">{{ alt.cam }} · <span class="alt-attr">{{ alt.modelAttr }}</span></span>
+                  <div class="alt-row-actions">
+                    <button type="button" class="alt-inspect-btn font-display" (click)="inspectAlertCamera(alt)">
+                      Inspect Cam ↗
+                    </button>
+                    <button
+                      type="button"
+                      class="alt-action-pill font-display"
+                      [ngClass]="'action-' + alt.severity"
+                      [class.is-done]="isAlertTriaged(alt.id)"
+                      (click)="handleAlertAction(alt)">
+                      {{ alt.action }}
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div class="empty-filter-state" *ngIf="filteredVisionAlerts.length === 0">
+                No alerts match this filter yet.
+              </div>
+            </div>
+          </div>
+
+          <!-- Policy Controls & Live Audit Trail -->
+          <div class="subview-right-stack">
+            <div class="reports-panel">
+              <div class="panel-header">
+                <div>
+                  <h3 class="panel-title font-display">Queue Alert Threshold Policy</h3>
+                  <p class="panel-sub">Configure real-time trigger thresholds across Z-01 to Z-04</p>
+                </div>
+              </div>
+
+              <div class="policy-controls-list">
+                <div class="policy-slider-block">
+                  <div class="policy-row-top">
+                    <span class="policy-lbl font-display">Checkout Wait Threshold</span>
+                    <span class="policy-val font-num">{{ alertThresholdMinutes.toFixed(1) }} mins</span>
+                  </div>
+                  <input type="range" min="1.5" max="5.0" step="0.5" [(ngModel)]="alertThresholdMinutes" class="threshold-slider">
+                </div>
+
+                <div class="policy-slider-block">
+                  <div class="policy-row-top">
+                    <span class="policy-lbl font-display">Line Congestion Limit</span>
+                    <span class="policy-val font-num">{{ queuePaxThreshold }} shoppers</span>
+                  </div>
+                  <input type="range" min="3" max="15" step="1" [(ngModel)]="queuePaxThreshold" class="threshold-slider">
+                </div>
+
+                <label class="policy-toggle-row">
+                  <input type="checkbox" [(ngModel)]="autoEscalatePos3">
+                  <span class="font-display">Auto-prompt POS #3 opening when wait exceeds {{ alertThresholdMinutes.toFixed(1) }}m</span>
+                </label>
+
+                <button type="button" class="export-report-btn full-w font-display" (click)="saveAlertPolicy()">
+                  Apply Threshold Policy
+                </button>
+              </div>
+            </div>
+
+            <div class="reports-panel">
+              <div class="panel-header">
+                <div>
+                  <h3 class="panel-title font-display">Shift Incident Audit Log</h3>
+                  <p class="panel-sub">Live record of triage actions and lane changes</p>
+                </div>
+              </div>
+              <div class="audit-timeline-list">
+                <div class="audit-row" *ngFor="let entry of alertAuditLog">
+                  <span class="audit-dot" [ngClass]="'kind-' + entry.kind"></span>
+                  <div class="audit-body">
+                    <div class="audit-top">
+                      <span class="audit-title font-display">{{ entry.title }}</span>
+                      <span class="audit-time font-num">{{ entry.time }}</span>
+                    </div>
+                    <p class="audit-detail font-display">{{ entry.detail }}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= FORECAST & STAFFING PLANNER (FULL WORKFLOW) ================= -->
+      <div class="forecast-full-page" *ngIf="currentView === 'forecast'">
+        <div class="reports-header-nav">
+          <div class="nav-left-group">
+            <button class="back-btn font-display" (click)="setView('overview')">
+              <svg viewBox="0 0 24 24" fill="none" class="back-icon"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Back to Overview
+            </button>
+            <div class="report-title-block">
+              <h2 class="report-main-title font-display">Footfall Forecast &amp; Staffing</h2>
+              <p class="report-main-sub">{{ forecastModel.horizonLabel }}</p>
+            </div>
+          </div>
+
+          <div class="reports-controls-bar">
+            <div class="timeframe-selector font-num">
+              <button [class.active]="forecastHorizon === 'today'" (click)="setForecastHorizon('today')">Today + Remaining</button>
+              <button [class.active]="forecastHorizon === '7d'" (click)="setForecastHorizon('7d')">Next 7 Days</button>
+              <button [class.active]="forecastHorizon === 'weekend'" (click)="setForecastHorizon('weekend')">Weekend Peak</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 Forecast Summary KPIs -->
+        <div class="subview-kpi-grid">
+          <div class="card-vibe obsidian-kpi-card volume-ops-card">
+            <div class="card-vibe-header">
+              <span class="card-title font-display">Predicted next peak</span>
+              <span class="ai-chip font-mono">AI model</span>
+            </div>
+            <div class="kpi-main-stat-row">
+              <div class="kpi-val-group">
+                <span class="kpi-big-num forecast-sm">{{ forecastModel.nextPeakWindow }}</span>
+              </div>
+            </div>
+            <div class="card-vibe-footer split-footer font-display">
+              <span class="sub-hint">{{ forecastModel.projectedEodTotal }}</span>
+              <button type="button" class="kpi-footer-link font-display" (click)="simulateSurge()">
+                {{ isSurgeSimulated ? 'Reset Surge' : 'Test Surge' }}
+              </button>
+            </div>
+          </div>
+
+          <div class="card-vibe obsidian-kpi-card">
+            <div class="card-vibe-header">
+              <span class="card-title font-display">Daily visit pace</span>
+              <span class="volume-delta-pill font-num">{{ dailyGoalPercent }}% of goal</span>
+            </div>
+            <div class="kpi-main-stat-row">
+              <div class="kpi-val-group">
+                <span class="kpi-big-num">{{ todayEntries | number }}</span>
+                <span class="kpi-unit font-display">/ {{ storeTargetGoal | number }} target</span>
+              </div>
+            </div>
+            <div class="card-vibe-footer split-footer font-display">
+              <span class="sub-hint">{{ todayExits | number }} exits · {{ currentOccupancy }} inside</span>
+              <button type="button" class="kpi-footer-link font-display" (click)="setView('reports')">Demographics →</button>
+            </div>
+          </div>
+
+          <div class="card-vibe obsidian-kpi-card">
+            <div class="card-vibe-header">
+              <span class="card-title font-display">Recommended staffing</span>
+              <span class="kpi-status-badge font-num" [ngClass]="'flow-' + checkoutFlowState">
+                {{ isPos3Activated ? '3 POS READY' : '2 POS + STBY' }}
+              </span>
+            </div>
+            <div class="kpi-main-stat-row">
+              <div class="kpi-val-group">
+                <span class="kpi-big-num forecast-sm">{{ forecastModel.recommendedCashiers }}</span>
+              </div>
+            </div>
+            <div class="card-vibe-footer split-footer font-display">
+              <span class="sub-hint">Current wait: {{ checkoutWaitMinutes }}m avg</span>
+              <button type="button" class="kpi-footer-link font-display" (click)="setView('alerts')">Queue Alerts →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2-Column Split: Observed vs Predicted Bars (Left) + Shift Staffing Roster (Right) -->
+        <div class="reports-main-split subview-two-col">
+          <div class="reports-panel">
+            <div class="panel-header">
+              <div>
+                <h3 class="panel-title font-display">Observed vs Predicted Footfall</h3>
+                <p class="panel-sub">Click any window to inspect expected cashier load and staffing level</p>
+              </div>
+              <div class="forecast-legend font-display">
+                <span class="fleg-item"><span class="fleg-dot obs"></span> Observed</span>
+                <span class="fleg-item"><span class="fleg-dot pred"></span> Predicted</span>
+              </div>
+            </div>
+
+            <div class="forecast-bars-stage">
+              <div class="forecast-slots-grid">
+                <button
+                  type="button"
+                  *ngFor="let slot of forecastModel.slots; let idx = index"
+                  class="forecast-slot-btn"
+                  [class.is-selected]="forecastModel.selected.label === slot.label"
+                  (click)="selectForecastSlot(idx)">
+                  <div class="fslot-vals font-num">
+                    <span class="fval-pred">{{ slot.predicted }}</span>
+                  </div>
+                  <div class="fslot-bars">
+                    <span class="fbar obs" *ngIf="slot.observed > 0" [style.height.%]="slot.obsPct" [title]="'Observed: ' + slot.observed"></span>
+                    <span class="fbar pred" [style.height.%]="slot.predPct" [title]="'Predicted: ' + slot.predicted"></span>
+                  </div>
+                  <span class="fslot-lbl font-num">{{ slot.label }}</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="forecast-selected-banner">
+              <div class="fsb-left">
+                <span class="cf-slot-pill font-num">{{ forecastModel.selected.label }}</span>
+                <span class="font-display">
+                  Observed: <strong class="fval-o">{{ forecastModel.selected.observed || 'Pending' }}</strong> ·
+                  Predicted: <strong class="fval-p">{{ forecastModel.selected.predicted }} shoppers</strong>
+                </span>
+              </div>
+              <span class="fsb-right font-num">{{ forecastModel.selected.staff }} POS · {{ forecastModel.selected.status }}</span>
+            </div>
+          </div>
+
+          <div class="reports-panel">
+            <div class="panel-header">
+              <div>
+                <h3 class="panel-title font-display">Shift Staffing Optimizer</h3>
+                <p class="panel-sub">Recommended cashier allocation to hold queue wait under {{ alertThresholdMinutes.toFixed(1) }}m</p>
+              </div>
+            </div>
+
+            <div class="roster-table-list">
+              <div class="roster-row" *ngFor="let row of forecastShiftRoster" [ngClass]="'roster-' + row.kind">
+                <div class="roster-left">
+                  <div class="roster-win font-num">{{ row.window }}</div>
+                  <div class="roster-exp font-display">{{ row.expected }} · {{ row.lanes }}</div>
+                </div>
+                <div class="roster-right">
+                  <span class="roster-wait font-num">Est. {{ row.estWait }}</span>
+                  <span class="roster-badge font-num" [ngClass]="'kind-' + row.kind">{{ row.status }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="roster-cta-bar">
+              <button type="button" class="export-report-btn full-w font-display" (click)="togglePos3()">
+                {{ isPos3Activated ? '✓ POS #3 Scheduled & Active' : 'Schedule / Open POS #3 Now' }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= REPORTS: EXECUTIVE RETAIL INSIGHTS ================= -->
+      <div class="reports-full-page" *ngIf="currentView === 'reports'">
+        <!-- Top Nav / Filter Bar -->
+        <div class="reports-header-nav">
+          <div class="nav-left-group">
+            <button class="back-btn font-display" (click)="setView('overview')">
+              <svg viewBox="0 0 24 24" fill="none" class="back-icon"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Back to Overview
+            </button>
+            <div class="report-title-block">
+              <h2 class="report-main-title font-display">Customer Insights &amp; Demographics</h2>
+              <p class="report-main-sub">{{ reportsMetrics.rangeLabel }} · Visitor profiling &amp; sentiment synced with Overview</p>
+            </div>
+          </div>
+
+          <div class="reports-controls-bar">
+            <!-- Time Range Filter Pills -->
+            <div class="timeframe-selector font-num">
+              <button [class.active]="reportsDateFilter === 'today'" (click)="setReportsDateFilter('today')">Today</button>
+              <button [class.active]="reportsDateFilter === '7d'" (click)="setReportsDateFilter('7d')">Past 7 Days</button>
+              <button [class.active]="reportsDateFilter === '30d'" (click)="setReportsDateFilter('30d')">Past 30 Days</button>
+            </div>
+
+            <!-- Export Button -->
+            <button class="export-report-btn font-display" (click)="exportReportsCsv()">
+              <svg viewBox="0 0 24 24" fill="none" class="btn-svg"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><polyline points="7 10 12 15 17 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="12" y1="15" x2="12" y2="3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Export CSV
+            </button>
+          </div>
+        </div>
+
+        <!-- 3 Wide KPI Summary Cards (Synced dynamically with reportsMetrics) -->
+        <div class="reports-kpi-grid">
+          <div class="report-kpi-card">
+            <div class="kpi-card-header">
+              <span class="kpi-label font-display">Visitors Profiled</span>
+              <span class="kpi-badge positive font-num">{{ reportsMetrics.delta }}</span>
+            </div>
+            <div class="kpi-val-row">
+              <span class="kpi-num font-num">{{ reportsMetrics.visitors }}</span>
+              <span class="kpi-unit font-display">shoppers</span>
+            </div>
+            <div class="kpi-footer font-display">
+              <span>{{ reportsMetrics.rangeLabel }} across entrance gates</span>
+            </div>
+          </div>
+
+          <div class="report-kpi-card">
+            <div class="kpi-card-header">
+              <span class="kpi-label font-display">Gender Breakdown</span>
+              <span class="kpi-badge neutral font-num">Store Ratio</span>
+            </div>
+            <div class="kpi-val-row">
+              <span class="kpi-num font-num">
+                <span class="highlight-female">{{ reportsMetrics.femalePct }}% Female</span> · <span class="highlight-male">{{ reportsMetrics.malePct }}% Male</span>
+              </span>
+            </div>
+            <div class="kpi-footer font-display">
+              <span>{{ reportsMetrics.femaleCount }} Female Shoppers · {{ reportsMetrics.maleCount }} Male Shoppers</span>
+            </div>
+          </div>
+
+          <div class="report-kpi-card">
+            <div class="kpi-card-header">
+              <span class="kpi-label font-display">Customer Satisfaction</span>
+              <span class="kpi-badge positive font-num">{{ isSurgeSimulated && !isPos3Activated ? 'Watch' : 'High Sentiment' }}</span>
+            </div>
+            <div class="kpi-val-row">
+              <span class="kpi-num font-num text-positive">{{ reportsMetrics.positivePct }}</span>
+              <span class="kpi-sub-text font-display">Positive Mood</span>
+            </div>
+            <div class="kpi-footer font-display">
+              <span>Happy &amp; relaxed customers across all shopping zones</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Full-Width Row: 5 Emotion Cards Across Entire Width -->
+        <div class="reports-panel full-width-panel">
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title font-display">Shopper Sentiment &amp; Experience</h3>
+              <p class="panel-sub">Real-time facial expression analysis captured at store entrance, promo aisles, and checkout zones</p>
+            </div>
+            <span class="sentiment-summary-tag font-display">{{ reportsMetrics.positivePct }} Positive Experience</span>
+          </div>
+
+          <div class="expression-grid-wide">
+            <div class="expression-card happy">
+              <div class="expr-top">
+                <span class="expr-emoji">😊</span>
+                <span class="expr-pct font-num">{{ reportsMetrics.happyPct }}</span>
+              </div>
+              <div class="expr-name font-display">Happy</div>
+              <div class="expr-sub">Promo Displays &amp; Entrance</div>
+            </div>
+
+            <div class="expression-card calm">
+              <div class="expr-top">
+                <span class="expr-emoji">😌</span>
+                <span class="expr-pct font-num">{{ reportsMetrics.calmPct }}</span>
+              </div>
+              <div class="expr-name font-display">Relaxed</div>
+              <div class="expr-sub">Browsing Product Aisles</div>
+            </div>
+
+            <div class="expression-card surprised">
+              <div class="expr-top">
+                <span class="expr-emoji">😲</span>
+                <span class="expr-pct font-num">{{ reportsMetrics.surprisedPct }}</span>
+              </div>
+              <div class="expr-name font-display">Delighted</div>
+              <div class="expr-sub">Flash Sales &amp; New Arrivals</div>
+            </div>
+
+            <div class="expression-card sorrow">
+              <div class="expr-top">
+                <span class="expr-emoji">🙁</span>
+                <span class="expr-pct font-num">{{ reportsMetrics.sorrowPct }}</span>
+              </div>
+              <div class="expr-name font-display">Dissatisfied</div>
+              <div class="expr-sub">Fitting Room Queue Wait</div>
+            </div>
+
+            <div class="expression-card angry">
+              <div class="expr-top">
+                <span class="expr-emoji">😠</span>
+                <span class="expr-pct font-num">{{ reportsMetrics.angryPct }}</span>
+              </div>
+              <div class="expr-name font-display">Frustrated</div>
+              <div class="expr-sub">Checkout Delay Bottleneck</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Main Analytics 2-Column Split -->
+        <div class="reports-main-split">
+          <div class="reports-panel">
+            <div class="panel-header">
+              <div>
+                <h3 class="panel-title font-display">Customer Demographics</h3>
+                <p class="panel-sub">Age and gender breakdown of store shoppers</p>
+              </div>
+            </div>
+
+            <div class="gender-bar-wrap">
+              <div class="gender-labels font-display">
+                <span class="female-label"><span class="dot female"></span> Female ({{ reportsMetrics.femalePct }}% · {{ reportsMetrics.femaleCount }})</span>
+                <span class="male-label">Male ({{ reportsMetrics.malePct }}% · {{ reportsMetrics.maleCount }}) <span class="dot male"></span></span>
+              </div>
+              <div class="gender-split-bar">
+                <div class="female-bar" [style.width.%]="reportsMetrics.femalePct"></div>
+                <div class="male-bar" [style.width.%]="reportsMetrics.malePct"></div>
+              </div>
+            </div>
+
+            <div class="age-distribution-wrap">
+              <div class="age-bracket-title font-display">Age Group Breakdown</div>
+              
+              <div class="age-row" *ngFor="let ag of reportsMetrics.ageGroups; let i = index">
+                <div class="age-meta font-display">
+                  <span class="age-group-name">{{ ag.name }}</span>
+                  <span class="age-count font-num">{{ ag.count }} shoppers ({{ ag.pct }}%)</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" [ngClass]="i === 0 ? 'youth' : (i === 1 ? 'adult' : (i === 2 ? 'senior' : 'child'))" [style.width.%]="ag.pct"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="demographic-insight-box">
+              <span class="insight-badge font-display">STORE INSIGHT</span>
+              <p class="insight-text font-display">{{ reportsMetrics.insightText }}</p>
+            </div>
+          </div>
+
+          <div class="reports-panel">
+            <div class="panel-header">
+              <div>
+                <h3 class="panel-title font-display">Customer Experience by Store Zone</h3>
+                <p class="panel-sub">Satisfaction rating and shopper dwell time synced live</p>
+              </div>
+            </div>
+
+            <div class="zone-sentiment-wrap">
+              <div class="zone-sentiment-row font-display">
+                <div class="zone-info-left">
+                  <span class="zone-name">Z-01 Main Entrance</span>
+                  <span class="zone-sub">Welcoming foyer &amp; main turnstiles</span>
+                </div>
+                <div class="zone-info-right">
+                  <span class="zone-expr-tag positive font-num">82% Calm &amp; Happy</span>
+                  <span class="zone-dwell font-num">Smooth Flow · 1m 15s</span>
+                </div>
+              </div>
+
+              <div class="zone-sentiment-row font-display">
+                <div class="zone-info-left">
+                  <span class="zone-name">Z-02 Promo Electronics</span>
+                  <span class="zone-sub">Feature tables &amp; interactive displays</span>
+                </div>
+                <div class="zone-info-right">
+                  <span class="zone-expr-tag positive font-num">92% Positive</span>
+                  <span class="zone-dwell font-num">High Interest · 5m 40s</span>
+                </div>
+              </div>
+
+              <div class="zone-sentiment-row font-display">
+                <div class="zone-info-left">
+                  <span class="zone-name">Z-03 Cashier Checkouts</span>
+                  <span class="zone-sub">Payment lanes &amp; queue counter</span>
+                </div>
+                <div class="zone-info-right">
+                  <span class="zone-expr-tag font-num" [ngClass]="isSurgeSimulated && !isPos3Activated ? 'warning' : 'positive'">{{ reportsMetrics.cashierBadge }}</span>
+                  <span class="zone-dwell font-num">{{ reportsMetrics.cashierStatus }}</span>
+                </div>
+              </div>
+
+              <div class="zone-sentiment-row font-display">
+                <div class="zone-info-left">
+                  <span class="zone-name">Z-04 North Rear Exit</span>
+                  <span class="zone-sub">Corridor &amp; exit security gate</span>
+                </div>
+                <div class="zone-info-right">
+                  <span class="zone-expr-tag neutral font-num">88% Relaxed</span>
+                  <span class="zone-dwell font-num">Unblocked · Clear Flow</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Panel: Actionable Store Recommendations -->
+        <div class="reports-panel recommendations-panel">
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title font-display">Recommended Actions for Store Manager</h3>
+              <p class="panel-sub">Operational triggers connected directly to Queue Alerts, Forecast, and Floor Heatmap</p>
+            </div>
+            <span class="recommendation-badge font-display">3 Interactive Actions</span>
+          </div>
+
+          <div class="action-cards-grid">
+            <div class="action-card action-clickable" (click)="togglePos3()">
+              <div class="action-icon-wrap warning">
+                <svg viewBox="0 0 24 24" fill="none" class="action-icon"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><path d="M12 6v6l4 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              </div>
+              <div class="action-content font-display">
+                <div class="action-title">{{ isPos3Activated ? '✓ POS #3 Lane Active (3/3 Open)' : 'Toggle POS #3 Lane During Peak Hours' }}</div>
+                <div class="action-desc">Current wait is {{ checkoutWaitMinutes }}m with {{ checkoutQueueCount }} shoppers queued. Click to toggle Cashier #3 directly.</div>
+              </div>
+            </div>
+
+            <div class="action-card action-clickable" (click)="setView('forecast')">
+              <div class="action-icon-wrap positive">
+                <svg viewBox="0 0 24 24" fill="none" class="action-icon"><path d="M20 6 9 17l-5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div class="action-content font-display">
+                <div class="action-title">Review Afternoon Peak Forecast →</div>
+                <div class="action-desc">Peak window {{ forecastModel.nextPeakWindow }}. Inspect hourly roster in the Footfall Forecast tab.</div>
+              </div>
+            </div>
+
+            <div class="action-card action-clickable" (click)="setView('heatmap')">
+              <div class="action-icon-wrap info">
+                <svg viewBox="0 0 24 24" fill="none" class="action-icon"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" stroke="currentColor" stroke-width="2"/></svg>
+              </div>
+              <div class="action-content font-display">
+                <div class="action-title">Inspect Zone Dwell Heatmap →</div>
+                <div class="action-desc">High engagement (5m 40s dwell) at Promo Electronics Z-02. Open floorplan thermal view to inspect lanes.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <!-- ================= CAMERAS: CCTV VIDEO WALL & FLEET OPERATIONS ================= -->
+      <div class="cameras-full-page" *ngIf="currentView === 'cameras'">
+        
+        <!-- Top Toolbar & Navigation Header -->
+        <div class="cameras-header-bar">
+          <div class="header-left">
+            <div class="breadcrumbs-row font-mono">
+              <span class="crumb-back" (click)="setView('overview')">← Overview</span>
+              <span class="crumb-sep">/</span>
+              <span class="crumb-active">CCTV Fleet Video Wall</span>
+            </div>
+            <div class="title-with-badge">
+              <h1 class="page-title font-display">CCTV Fleet Video Wall</h1>
+              <span class="fleet-health-badge font-mono">
+                <span class="pulse-green-dot"></span> 4 / 4 Feeds Active
+              </span>
+              <span class="fleet-edge-badge font-mono">EdgeVision AI Inference Cluster</span>
+            </div>
+          </div>
+
+          <div class="header-right">
+            <!-- Filter Pills -->
+            <div class="camera-filter-group font-display">
+              <button class="cam-filter-pill" [class.active]="cameraFilter === 'all'" (click)="setCameraFilter('all')">
+                All Feeds (4)
+              </button>
+              <button class="cam-filter-pill" [class.active]="cameraFilter === 'CAM-01'" (click)="setCameraFilter('CAM-01')">
+                Z-01 Entrance
+              </button>
+              <button class="cam-filter-pill" [class.active]="cameraFilter === 'CAM-02'" (click)="setCameraFilter('CAM-02')">
+                Z-02 Promo
+              </button>
+              <button class="cam-filter-pill" [class.active]="cameraFilter === 'CAM-03'" (click)="setCameraFilter('CAM-03')">
+                Z-03 Cashiers
+              </button>
+              <button class="cam-filter-pill" [class.active]="cameraFilter === 'CAM-04'" (click)="setCameraFilter('CAM-04')">
+                Z-04 Rear Exit
+              </button>
+            </div>
+
+            <!-- Layout Switcher: 2x2 Wall vs Focus Single Inspector -->
+            <div class="wall-layout-switch">
+              <button 
+                class="layout-btn" 
+                [class.active]="cameraWallLayout === '2x2'" 
+                (click)="setCameraWallLayout('2x2')"
+                title="2x2 Quad Grid Layout">
+                <svg viewBox="0 0 24 24" fill="none" class="layout-icon">
+                  <rect x="3" y="3" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.8"/>
+                  <rect x="13" y="3" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.8"/>
+                  <rect x="3" y="13" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.8"/>
+                  <rect x="13" y="13" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.8"/>
+                </svg>
+                <span class="font-display">2x2 Grid</span>
+              </button>
+              <button 
+                class="layout-btn" 
+                [class.active]="cameraWallLayout === 'focus'" 
+                (click)="setCameraWallLayout('focus')"
+                title="Single Focus Deep Inspector">
+                <svg viewBox="0 0 24 24" fill="none" class="layout-icon">
+                  <rect x="3" y="3" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.8"/>
+                  <rect x="3" y="19" width="4" height="2" rx="0.5" fill="currentColor"/>
+                  <rect x="10" y="19" width="4" height="2" rx="0.5" fill="currentColor"/>
+                  <rect x="17" y="19" width="4" height="2" rx="0.5" fill="currentColor"/>
+                </svg>
+                <span class="font-display">Focus Inspector</span>
+              </button>
+            </div>
+
+            <!-- Play/Pause Toggle -->
+            <button class="wall-action-btn font-display" (click)="toggleWallPause()" [title]="isWallPaused ? 'Resume Streams' : 'Pause All Streams'">
+              <span *ngIf="!isWallPaused">⏸ Pause Feeds</span>
+              <span *ngIf="isWallPaused">▶ Resume Feeds</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ================= 2x2 QUAD GRID VIEW MODE ================= -->
+        <div class="cameras-quad-wall" *ngIf="cameraWallLayout === '2x2'">
+          <div 
+            class="camera-feed-card" 
+            *ngFor="let cam of filteredWallFeeds; let i = index; trackBy: trackByCamCode"
+            [class.has-alert]="cam.alertText"
+            [class.focused-card]="focusedFeedIndex === i">
+            
+            <!-- Video Viewport & Stream Canvas -->
+            <div class="feed-viewport">
+              <img [src]="cam.image" [alt]="cam.name" class="feed-img">
+              <div class="feed-scanlines"></div>
+              <div class="feed-vignette"></div>
+
+              <!-- Top Stream HUD -->
+              <div class="feed-osd-top">
+                <div class="osd-pill-badge font-mono">
+                  <span class="live-blink-dot" [class.paused-dot]="isWallPaused"></span>
+                  <span class="feed-code">{{ cam.code }}</span>
+                  <span class="feed-sep">|</span>
+                  <span class="feed-zone">{{ cam.zoneCode }} {{ cam.zone }}</span>
+                </div>
+                <div class="osd-meta-badge font-mono">
+                  <span class="res-tag">{{ cam.resolution }}</span>
+                  <span class="fps-tag">{{ cam.fps }} FPS</span>
+                  <span class="bitrate-tag">{{ cam.bitrate }}</span>
+                </div>
+              </div>
+
+              <!-- Specific Edge AI Bounding Box Overlays per Camera -->
+              <!-- CAMERA 1: Main Entrance -->
+              <div class="cam-ai-overlays" *ngIf="cam.code === 'CAM-01'">
+                <div class="ai-box bbox-shopper-1">
+                  <span class="bbox-tag tag-emerald font-mono">#TRK-2104 · Male 43y · Happy (45%)</span>
+                  <span class="bbox-sub font-mono">Confidence: 98.7%</span>
+                </div>
+                <div class="ai-box bbox-shopper-2">
+                  <span class="bbox-tag tag-cyan font-mono">#TRK-2101 · Female 28y · Calm</span>
+                  <span class="bbox-sub font-mono">Confidence: 99.1%</span>
+                </div>
+                <div class="ai-box bbox-staff-1">
+                  <span class="bbox-tag tag-amber font-mono">#TRK-2092 · Store Staff</span>
+                  <span class="bbox-sub font-mono">Excluded from Count</span>
+                </div>
+                <div class="tripwire-overlay">
+                  <div class="tripwire-line"></div>
+                  <span class="tripwire-tag font-mono">AI Inflow Counting Gate A</span>
+                </div>
+              </div>
+
+              <!-- CAMERA 2: Promo Electronics -->
+              <div class="cam-ai-overlays" *ngIf="cam.code === 'CAM-02'">
+                <div class="ai-box bbox-promo-1">
+                  <span class="bbox-tag tag-orange font-mono">#TRK-1082 · Browsing Audio Display</span>
+                  <span class="bbox-sub font-mono">Dwell: 6m 12s · High Engagement</span>
+                </div>
+                <div class="ai-box bbox-promo-2">
+                  <span class="bbox-tag tag-cyan font-mono">#TRK-1088 · Smartphone Table</span>
+                  <span class="bbox-sub font-mono">Dwell: 3m 40s</span>
+                </div>
+                <div class="alert-banner-osd warning font-display" *ngIf="cam.alertText">
+                  <span class="alert-icon">⚠️</span>
+                  <span>{{ cam.alertText }}</span>
+                </div>
+              </div>
+
+              <!-- CAMERA 3: Cashier Counters -->
+              <div class="cam-ai-overlays" *ngIf="cam.code === 'CAM-03'">
+                <div class="ai-box bbox-cashier-1">
+                  <span class="bbox-tag tag-emerald font-mono">POS #1 · Active (4 pax waiting)</span>
+                  <span class="bbox-sub font-mono">Wait ~2m 10s</span>
+                </div>
+                <div class="ai-box bbox-cashier-2">
+                  <span class="bbox-tag tag-rose font-mono">POS #2 · BOTTLENECK (6 pax)</span>
+                  <span class="bbox-sub font-mono">Wait: 3m 50s [EXCEEDED]</span>
+                </div>
+                <div class="ai-box bbox-cashier-staff">
+                  <span class="bbox-tag tag-amber font-mono">Cashier Associate</span>
+                  <span class="bbox-sub font-mono">Active Transaction</span>
+                </div>
+                <div class="alert-banner-osd danger font-display">
+                  <span class="alert-icon">🔴</span>
+                  <span>Queue Delay: Open POS #3 recommended</span>
+                </div>
+              </div>
+
+              <!-- CAMERA 4: North Rear Exit -->
+              <div class="cam-ai-overlays" *ngIf="cam.code === 'CAM-04'">
+                <div class="ai-box bbox-exit-1">
+                  <span class="bbox-tag tag-neutral font-mono">#TRK-2290 · Egress Door</span>
+                  <span class="bbox-sub font-mono">Exit Complete · Dwell 24m</span>
+                </div>
+                <div class="tripwire-overlay exit-gate">
+                  <div class="tripwire-line egress"></div>
+                  <span class="tripwire-tag font-mono">North Egress Flow Gate (Unblocked)</span>
+                </div>
+              </div>
+
+              <!-- Bottom Stream Status Strip -->
+              <div class="feed-osd-bottom">
+                <div class="osd-ai-models font-mono">
+                  <span class="model-badge">AI: {{ cam.modelBrief }}</span>
+                </div>
+                <div class="osd-signal font-mono">
+                  <span class="signal-dot"></span>
+                  <span>{{ cam.signal }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card Telemetry Footer & Quick Action Controls -->
+            <div class="feed-card-footer">
+              <div class="feed-stats-grid font-display">
+                <div class="feed-stat-item">
+                  <span class="stat-lbl">Active In Zone</span>
+                  <span class="stat-val font-num text-emerald">{{ cam.count }} pax</span>
+                </div>
+                <div class="feed-stat-item">
+                  <span class="stat-lbl">Avg Dwell / Flow</span>
+                  <span class="stat-val font-num">{{ cam.dwell }}</span>
+                </div>
+                <div class="feed-stat-item">
+                  <span class="stat-lbl">Inflow / Activity</span>
+                  <span class="stat-val font-num">{{ cam.inflow }}</span>
+                </div>
+              </div>
+
+              <div class="feed-actions-row">
+                <button 
+                  class="feed-action-btn primary font-display" 
+                  (click)="setCameraWallLayout('focus', i)"
+                  title="Expand to single camera deep inspection view">
+                  <svg viewBox="0 0 24 24" fill="none" class="btn-svg"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Focus View ⛶</span>
+                </button>
+                <button 
+                  class="feed-action-btn secondary font-display" 
+                  (click)="captureCameraSnapshot(cam)"
+                  title="Capture full-resolution evidentiary snapshot">
+                  <svg viewBox="0 0 24 24" fill="none" class="btn-svg"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="13" r="4" stroke="currentColor" stroke-width="2"/></svg>
+                  <span>Snapshot</span>
+                </button>
+                <button 
+                  class="feed-action-btn ghost font-display" 
+                  (click)="inspectCameraTelemetryDrawer(cam.code)"
+                  title="Open detailed telemetry side drawer">
+                  <span>Details ↗</span>
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ================= FOCUS INSPECTOR VIEW MODE ================= -->
+        <div class="cameras-focus-wall" *ngIf="cameraWallLayout === 'focus'">
+          
+          <!-- Large Primary Viewport -->
+          <div class="focus-main-viewport">
+            <div class="focus-feed-card">
+              
+              <div class="focus-viewport-canvas">
+                
+                <!-- Zoomable Video Feed Canvas (Only image and bounding boxes scale!) -->
+                <div class="focus-zoom-layer" [style.transform]="'scale(' + wallZoomLevel + ')'" [style.transform-origin]="'center center'">
+                  <img [src]="focusedWallFeed.image" [alt]="focusedWallFeed.name" class="focus-img">
+
+                  <!-- Overlays for focused feed (Scale with image so bboxes remain accurate) -->
+                  <div class="cam-ai-overlays" *ngIf="focusedWallFeed.code === 'CAM-01'">
+                    <div class="ai-box bbox-shopper-1"><span class="bbox-tag tag-emerald font-mono">#TRK-2104 · Male 43y · Happy (45%)</span><span class="bbox-sub font-mono">Confidence: 98.7%</span></div>
+                    <div class="ai-box bbox-shopper-2"><span class="bbox-tag tag-cyan font-mono">#TRK-2101 · Female 28y · Calm</span><span class="bbox-sub font-mono">Confidence: 99.1%</span></div>
+                    <div class="ai-box bbox-staff-1"><span class="bbox-tag tag-amber font-mono">#TRK-2092 · Store Staff</span><span class="bbox-sub font-mono">Excluded from Count</span></div>
+                  </div>
+                  <div class="cam-ai-overlays" *ngIf="focusedWallFeed.code === 'CAM-02'">
+                    <div class="ai-box bbox-promo-1"><span class="bbox-tag tag-orange font-mono">#TRK-1082 · Audio Display (Dwell: 6m 12s)</span></div>
+                    <div class="ai-box bbox-promo-2"><span class="bbox-tag tag-cyan font-mono">#TRK-1088 · Promo Table</span></div>
+                  </div>
+                  <div class="cam-ai-overlays" *ngIf="focusedWallFeed.code === 'CAM-03'">
+                    <div class="ai-box bbox-cashier-1"><span class="bbox-tag tag-emerald font-mono">POS #1 · Wait: 2m 10s</span></div>
+                    <div class="ai-box bbox-cashier-2"><span class="bbox-tag tag-rose font-mono">POS #2 · Bottleneck (3m 50s)</span></div>
+                  </div>
+                  <div class="cam-ai-overlays" *ngIf="focusedWallFeed.code === 'CAM-04'">
+                    <div class="ai-box bbox-exit-1"><span class="bbox-tag tag-neutral font-mono">#TRK-2290 · North Egress Flow Gate</span></div>
+                  </div>
+                </div>
+
+                <!-- Static Pinned Scanlines & Vignette (Never cut off or scaled) -->
+                <div class="feed-scanlines"></div>
+                <div class="feed-vignette"></div>
+
+                <!-- Focus OSD Header (PINNED - NEVER CLIPPED) -->
+                <div class="focus-osd-top">
+                  <div class="focus-tag-cluster font-mono">
+                    <span class="live-blink-dot" [class.paused-dot]="isWallPaused"></span>
+                    <span class="focus-code">{{ focusedWallFeed.code }}</span>
+                    <span class="focus-title">{{ focusedWallFeed.name }}</span>
+                    <span class="focus-ip font-num">[{{ focusedWallFeed.ip }}]</span>
+                  </div>
+                  <div class="focus-telemetry-strip font-mono">
+                    <span class="badge-chip text-amber font-num" *ngIf="wallZoomLevel > 1">Digital Zoom: {{ wallZoomLevel }}x</span>
+                    <span class="badge-chip">{{ focusedWallFeed.resolution }}</span>
+                    <span class="badge-chip">{{ focusedWallFeed.fps }} FPS</span>
+                    <span class="badge-chip">{{ focusedWallFeed.bitrate }}</span>
+                    <span class="badge-chip text-emerald">{{ focusedWallFeed.codec }}</span>
+                  </div>
+                </div>
+
+                <!-- OSD Bottom Telemetry (PINNED - NEVER CLIPPED) -->
+                <div class="focus-osd-bottom">
+                  <div class="inference-stats font-mono">
+                    <span>Engine: {{ focusedWallFeed.model }}</span>
+                    <span>Inference: 18.4ms / frame</span>
+                    <span>Drop rate: 0.00%</span>
+                  </div>
+                  <div class="focus-timestamp font-mono">
+                    <span>{{ currentDateString }} {{ currentTimeHM }} · UTC+8</span>
+                  </div>
+                </div>
+
+              </div>
+
+              <!-- Viewport Toolbar & PTZ Controls -->
+              <div class="focus-viewport-controls">
+                <div class="controls-left font-display">
+                  <button class="ctrl-btn" (click)="setCameraWallLayout('2x2')">
+                    ← Return to 2x2 Wall
+                  </button>
+                  <button class="ctrl-btn" (click)="toggleWallPause()">
+                    {{ isWallPaused ? '▶ Play' : '⏸ Pause' }}
+                  </button>
+                  <button class="ctrl-btn" (click)="captureCameraSnapshot(focusedWallFeed)">
+                    📷 Capture Snapshot
+                  </button>
+                </div>
+
+                <!-- Digital Zoom Buttons -->
+                <div class="zoom-controls font-mono">
+                  <span class="zoom-lbl">Digital Zoom:</span>
+                  <button class="zoom-btn" [class.active]="wallZoomLevel === 1" (click)="setWallZoom(1)">1x</button>
+                  <button class="zoom-btn" [class.active]="wallZoomLevel === 1.25" (click)="setWallZoom(1.25)">1.25x</button>
+                  <button class="zoom-btn" [class.active]="wallZoomLevel === 1.5" (click)="setWallZoom(1.5)">1.5x</button>
+                  <button class="zoom-btn" [class.active]="wallZoomLevel === 2" (click)="setWallZoom(2)">2x</button>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Right Telemetry & Camera Switching Rail -->
+          <div class="focus-sidebar-rail">
+            
+            <!-- Quick Camera Switcher Strip -->
+            <div class="rail-card camera-switcher-strip">
+              <h3 class="rail-card-title font-display">Switch Camera Feed</h3>
+              <div class="camera-switch-list">
+                <div 
+                  class="cam-switch-row" 
+                  *ngFor="let cam of cctvFeeds; let idx = index; trackBy: trackByCamCode"
+                  [class.active-cam]="focusedFeedIndex === idx"
+                  (click)="setFocusedFeed(idx)">
+                  <img [src]="cam.image" [alt]="cam.name" class="switch-thumb">
+                  <div class="switch-info font-display">
+                    <div class="switch-name">{{ cam.code }} · {{ cam.zoneCode }}</div>
+                    <div class="switch-sub font-mono">{{ cam.zone }}</div>
+                  </div>
+                  <div class="switch-status font-num text-emerald">
+                    {{ cam.count }} pax
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Edge AI Diagnostics & Telemetry Inspector -->
+            <div class="rail-card diagnostics-card font-display">
+              <h3 class="rail-card-title">Edge AI Diagnostics</h3>
+              
+              <div class="diag-meta-list font-mono">
+                <div class="diag-item">
+                  <span class="diag-k">Target Stream</span>
+                  <span class="diag-v">{{ focusedWallFeed.code }} ({{ focusedWallFeed.name }})</span>
+                </div>
+                <div class="diag-item">
+                  <span class="diag-k">Edge Sensor IP</span>
+                  <span class="diag-v font-num">{{ focusedWallFeed.ip }}:554</span>
+                </div>
+                <div class="diag-item">
+                  <span class="diag-k">AI Model Pipeline</span>
+                  <span class="diag-v text-cyan">{{ focusedWallFeed.model }}</span>
+                </div>
+                <div class="diag-item">
+                  <span class="diag-k">People Counted</span>
+                  <span class="diag-v font-num text-emerald">{{ focusedWallFeed.count }} shoppers</span>
+                </div>
+                <div class="diag-item">
+                  <span class="diag-k">Inference Latency</span>
+                  <span class="diag-v font-num">18.4ms (60.2 FPS max)</span>
+                </div>
+                <div class="diag-item">
+                  <span class="diag-k">Demographics AI</span>
+                  <span class="diag-v">Gender, Age Bracket, Emotion</span>
+                </div>
+                <div class="diag-item">
+                  <span class="diag-k">Staff Exclusion</span>
+                  <span class="diag-v text-emerald">Active (Store Staff Uniforms)</span>
+                </div>
+              </div>
+
+              <div class="rail-actions">
+                <button class="rail-btn primary font-display" (click)="inspectCameraTelemetryDrawer(focusedWallFeed.code)">
+                  Open Full Telemetry Drawer ↗
+                </button>
+                <button class="rail-btn secondary font-display" (click)="setView('reports')">
+                  View Demographics Report →
+                </button>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- Captured Diagnostic Snapshots Strip -->
+        <div class="recent-snapshots-strip" *ngIf="recentSnapshots.length > 0">
+          <div class="rss-head">
+            <span class="rss-title font-display">Captured Diagnostic Snapshots ({{ recentSnapshots.length }})</span>
+            <button type="button" class="rss-clear-btn font-display" (click)="recentSnapshots = []">Clear tray</button>
+          </div>
+          <div class="rss-chips">
+            <div class="rss-chip" *ngFor="let snap of recentSnapshots">
+              <span class="rss-code font-num">{{ snap.code }}</span>
+              <span class="rss-meta font-display">{{ snap.zone }} · {{ snap.time }}</span>
+              <span class="rss-file font-mono">{{ snap.file }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Operational Summary Strip -->
+        <div class="cameras-footer-status font-mono">
+          <div class="status-left">
+            <span class="status-item"><span class="status-dot green"></span> Surveillance Fleet: 4 Feeds Online</span>
+            <span class="status-sep">·</span>
+            <span class="status-item">RTSP Transmission: 16.3 Mbps Aggregate</span>
+            <span class="status-sep">·</span>
+            <span class="status-item">Storage NVR: 84% Allocated (12 Days Retained)</span>
+          </div>
+          <div class="status-right font-display">
+            <button class="back-overview-btn" (click)="setView('overview')">
+              ← Return to Main Dashboard Overview
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+
+
+  </div>
+
+  <!-- ================= SLIDE-OVER INSPECTION DRAWER (LEADFLOW STYLE) ================= -->
+  <div class="drawer-backdrop" *ngIf="isDrawerOpen" (click)="closeDrawer()"></div>
+  <aside class="slide-drawer transition-spring" [class.open]="isDrawerOpen" *ngIf="selectedCameraForDrawer">
+    <div class="drawer-header">
+      <div>
+        <div class="drawer-subtitle font-num">CAMERA INSPECTION</div>
+        <h3 class="font-display">{{ selectedCameraForDrawer.name }}</h3>
+      </div>
+      <button class="drawer-close-btn" (click)="closeDrawer()">✕</button>
+    </div>
+
+    <div class="drawer-body">
+      <!-- Simulated Camera Stream Slot -->
+      <div class="drawer-stream-box">
+        <img [src]="getCctvImage(selectedCameraForDrawer.code)" class="drawer-cctv-img" [alt]="selectedCameraForDrawer.name">
+        <div class="drawer-cctv-vignette"></div>
+        <div class="drawer-cctv-scanline"></div>
+
+        <div class="stream-top-row">
+          <div class="stream-badge font-num">🔴 RTSP 1080p · 25 FPS</div>
+          <div class="stream-live-pill font-num">
+            <span class="live-dot"></span> LIVE
+          </div>
+        </div>
+
+        <div class="drawer-ai-boxes">
+          <div class="drawer-ai-box box-1"><span class="drawer-ai-tag font-display">Person 98%</span></div>
+          <div class="drawer-ai-box box-2"><span class="drawer-ai-tag font-display">Person 94%</span></div>
+        </div>
+
+        <div class="stream-bottom-row">
+          <div class="stream-meta font-num">{{ selectedCameraForDrawer.code }} · {{ selectedCameraForDrawer.zone }}</div>
+          <div class="stream-fps font-num">H.264 · 4.2 Mbps</div>
+        </div>
+      </div>
+
+      <!-- Quick Metrics Grid -->
+      <div class="drawer-metrics-grid">
+        <div class="drawer-stat-card">
+          <div class="drawer-stat-label font-display">Currently In Zone</div>
+          <div class="drawer-stat-num font-num text-emerald">{{ selectedCameraForDrawer.inStore }}</div>
+          <div class="drawer-stat-sub">people counted</div>
+        </div>
+        <div class="drawer-stat-card">
+          <div class="drawer-stat-label font-display">Total Enter Today</div>
+          <div class="drawer-stat-num font-num">{{ selectedCameraForDrawer.enterNum }}</div>
+          <div class="drawer-stat-sub">+12% vs avg</div>
+        </div>
+        <div class="drawer-stat-card">
+          <div class="drawer-stat-label font-display">Total Exit Today</div>
+          <div class="drawer-stat-num font-num">{{ selectedCameraForDrawer.exitNum }}</div>
+          <div class="drawer-stat-sub">dwell ~24 mins</div>
+        </div>
+        <div class="drawer-stat-card">
+          <div class="drawer-stat-label font-display">Sensor Status</div>
+          <div class="drawer-stat-num font-num text-emerald">{{ selectedCameraForDrawer.status }}</div>
+          <div class="drawer-stat-sub">0 packet drops</div>
+        </div>
+      </div>
+
+      <!-- Threshold Config Box -->
+      <div class="drawer-config-card">
+        <h4 class="font-display">Congestion Threshold Limit</h4>
+        <p class="config-sub">Trigger webhook alert when headcount exceeds limit.</p>
+        <div class="slider-row">
+          <input type="range" min="10" max="100" [(ngModel)]="drawerThresholdCap" class="threshold-slider">
+          <span class="threshold-val font-num">{{ drawerThresholdCap }} cap</span>
+        </div>
+      </div>
+
+      <div class="drawer-actions">
+        <button class="drawer-btn primary font-display" (click)="openDrawerFocusWall()">
+          Open in Focus Inspector ↗
+        </button>
+        <button class="drawer-btn secondary font-display" (click)="closeDrawer()">Close</button>
+      </div>
+    </div>
+  </aside>
+</div>
